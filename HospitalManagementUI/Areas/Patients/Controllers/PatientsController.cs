@@ -1,4 +1,5 @@
 ﻿using HospitalManagementUI.Areas.Patients.Models;
+using HospitalManagementUI.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System.Globalization;
 using System.Net;
@@ -19,8 +20,7 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
                 .CreateClient("HospitalAPI");
         }
 
-        // GET: /Patients/Patients
-        // Search and Pagination
+        // GET: Search and Pagination
         [HttpGet]
         public async Task<IActionResult> Index(
             string? search = null,
@@ -51,15 +51,26 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
                     $"api/Patients?search={encodedSearch}" +
                     $"&page={page}&pageSize={pageSize}";
 
-                var result = await _httpClient
-                    .GetFromJsonAsync<PatientPaginationViewModel>(
-                        url);
+                using var response =
+                    await _httpClient.GetAsync(url);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    TempData["Error"] =
+                        await ApiErrorHelper.GetErrorMessageAsync(
+                            response,
+                            "Failed to load patients.");
+
+                    return View(model);
+                }
+
+                var result = await response.Content
+                    .ReadFromJsonAsync<PatientPaginationViewModel>();
 
                 if (result != null)
                 {
                     model = result;
 
-                    // Redirect if the requested page no longer exists
                     if (model.TotalPages > 0 &&
                         page > model.TotalPages)
                     {
@@ -77,16 +88,26 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
                         model.Page = 1;
                     }
                 }
+                else
+                {
+                    TempData["Error"] =
+                        "Patient data could not be loaded.";
+                }
             }
-            catch (HttpRequestException ex)
+            catch (HttpRequestException)
             {
                 TempData["Error"] =
-                    "API connection error: " + ex.Message;
+                    "Could not connect to Hospital API.";
             }
-            catch (JsonException ex)
+            catch (JsonException)
             {
                 TempData["Error"] =
-                    "Data reading error: " + ex.Message;
+                    "Could not read patient data.";
+            }
+            catch (TaskCanceledException)
+            {
+                TempData["Error"] =
+                    "The request timed out. Please try again.";
             }
 
             return View(model);
@@ -104,51 +125,16 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
             [FromForm] string? Address,
             [FromForm] string? BloodType)
         {
-            if (string.IsNullOrWhiteSpace(MRN))
-            {
-                TempData["Error"] =
-                    "Medical Record Number (MRN) is required.";
-
-                return RedirectToAction(nameof(Index));
-            }
-
-            MRN = MRN.Trim().ToUpperInvariant();
-
-            if (MRN.Length > 30)
-            {
-                TempData["Error"] =
-                    "MRN cannot exceed 30 characters.";
-
-                return RedirectToAction(nameof(Index));
-            }
-
-            if (string.IsNullOrWhiteSpace(Name) ||
-                string.IsNullOrWhiteSpace(Gender))
-            {
-                TempData["Error"] =
-                    "Patient name and gender are required.";
-
-                return RedirectToAction(nameof(Index));
-            }
-
-            if (!DateOnly.TryParseExact(
+            if (!ValidatePatient(
+                MRN,
+                Name,
+                Gender,
                 DateOfBirth,
-                "yyyy-MM-dd",
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
+                Phone,
+                Address,
+                BloodType,
                 out var birthDate))
             {
-                TempData["Error"] =
-                    "Invalid date of birth. Please select a date.";
-
-                return RedirectToAction(nameof(Index));
-            }
-
-            if (birthDate > DateOnly.FromDateTime(DateTime.Today))
-            {
-                TempData["Error"] =
-                    "Date of birth cannot be in the future.";
-
                 return RedirectToAction(nameof(Index));
             }
 
@@ -156,16 +142,16 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
             {
                 var request = new
                 {
-                    MRN,
-                    Name,
-                    Gender,
+                    MRN = MRN.Trim().ToUpperInvariant(),
+                    Name = Name.Trim(),
+                    Gender = Gender.Trim(),
 
                     DateOfBirth = birthDate.ToDateTime(
                         TimeOnly.MinValue),
 
-                    Phone = Phone ?? "",
-                    Address = Address ?? "",
-                    BloodType = BloodType ?? ""
+                    Phone = Phone?.Trim() ?? string.Empty,
+                    Address = Address?.Trim() ?? string.Empty,
+                    BloodType = BloodType?.Trim() ?? string.Empty
                 };
 
                 using var response = await _httpClient
@@ -181,20 +167,27 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
                     response.StatusCode == HttpStatusCode.Conflict)
                 {
                     TempData["Error"] =
-                        "This Medical Record Number already exists. Please enter a different MRN.";
+                        "This Medical Record Number already exists. " +
+                        "Please enter a different MRN.";
                 }
                 else
                 {
                     TempData["Error"] =
-                        await GetApiErrorMessage(
+                        await ApiErrorHelper.GetErrorMessageAsync(
                             response,
                             "Failed to add patient.");
                 }
             }
-            catch (HttpRequestException ex)
+            catch (HttpRequestException)
             {
                 TempData["Error"] =
-                    "API connection error: " + ex.Message;
+                    "Could not connect to Hospital API.";
+            }
+            catch (TaskCanceledException)
+            {
+                TempData["Error"] =
+                    "The request timed out. Reload the page " +
+                    "before trying again.";
             }
 
             return RedirectToAction(nameof(Index));
@@ -225,59 +218,16 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
                     new { search, page });
             }
 
-            if (string.IsNullOrWhiteSpace(MRN))
-            {
-                TempData["Error"] =
-                    "Medical Record Number (MRN) is required.";
-
-                return RedirectToAction(
-                    nameof(Index),
-                    new { search, page });
-            }
-
-            MRN = MRN.Trim().ToUpperInvariant();
-
-            if (MRN.Length > 30)
-            {
-                TempData["Error"] =
-                    "MRN cannot exceed 30 characters.";
-
-                return RedirectToAction(
-                    nameof(Index),
-                    new { search, page });
-            }
-
-            if (string.IsNullOrWhiteSpace(Name) ||
-                string.IsNullOrWhiteSpace(Gender))
-            {
-                TempData["Error"] =
-                    "Patient name and gender are required.";
-
-                return RedirectToAction(
-                    nameof(Index),
-                    new { search, page });
-            }
-
-            if (!DateOnly.TryParseExact(
+            if (!ValidatePatient(
+                MRN,
+                Name,
+                Gender,
                 DateOfBirth,
-                "yyyy-MM-dd",
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
+                Phone,
+                Address,
+                BloodType,
                 out var birthDate))
             {
-                TempData["Error"] =
-                    "Invalid date of birth. Please select a date.";
-
-                return RedirectToAction(
-                    nameof(Index),
-                    new { search, page });
-            }
-
-            if (birthDate > DateOnly.FromDateTime(DateTime.Today))
-            {
-                TempData["Error"] =
-                    "Date of birth cannot be in the future.";
-
                 return RedirectToAction(
                     nameof(Index),
                     new { search, page });
@@ -287,17 +237,16 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
             {
                 var request = new
                 {
-                    Id,
-                    MRN,
-                    Name,
-                    Gender,
+                    MRN = MRN.Trim().ToUpperInvariant(),
+                    Name = Name.Trim(),
+                    Gender = Gender.Trim(),
 
                     DateOfBirth = birthDate.ToDateTime(
                         TimeOnly.MinValue),
 
-                    Phone = Phone ?? "",
-                    Address = Address ?? "",
-                    BloodType = BloodType ?? ""
+                    Phone = Phone?.Trim() ?? string.Empty,
+                    Address = Address?.Trim() ?? string.Empty,
+                    BloodType = BloodType?.Trim() ?? string.Empty
                 };
 
                 using var response = await _httpClient
@@ -313,20 +262,27 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
                     response.StatusCode == HttpStatusCode.Conflict)
                 {
                     TempData["Error"] =
-                        "This Medical Record Number already belongs to another patient.";
+                        "This Medical Record Number already " +
+                        "belongs to another patient.";
                 }
                 else
                 {
                     TempData["Error"] =
-                        await GetApiErrorMessage(
+                        await ApiErrorHelper.GetErrorMessageAsync(
                             response,
                             "Failed to update patient.");
                 }
             }
-            catch (HttpRequestException ex)
+            catch (HttpRequestException)
             {
                 TempData["Error"] =
-                    "API connection error: " + ex.Message;
+                    "Could not connect to Hospital API.";
+            }
+            catch (TaskCanceledException)
+            {
+                TempData["Error"] =
+                    "The request timed out. Reload the page " +
+                    "before trying again.";
             }
 
             return RedirectToAction(
@@ -365,15 +321,21 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
                 else
                 {
                     TempData["Error"] =
-                        await GetApiErrorMessage(
+                        await ApiErrorHelper.GetErrorMessageAsync(
                             response,
                             "Failed to delete patient.");
                 }
             }
-            catch (HttpRequestException ex)
+            catch (HttpRequestException)
             {
                 TempData["Error"] =
-                    "API connection error: " + ex.Message;
+                    "Could not connect to Hospital API.";
+            }
+            catch (TaskCanceledException)
+            {
+                TempData["Error"] =
+                    "The request timed out. Reload the page " +
+                    "before trying again.";
             }
 
             return RedirectToAction(
@@ -381,10 +343,7 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
                 new { search, page });
         }
 
-        // ==========================================
         // GET: Patient Appointment History
-        // ==========================================
-
         [HttpGet]
         public async Task<IActionResult> History(int id)
         {
@@ -402,7 +361,8 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
                     .GetAsync(
                         $"api/Patients/{id}/appointments");
 
-                if (response.StatusCode == HttpStatusCode.NotFound)
+                if (response.StatusCode ==
+                    HttpStatusCode.NotFound)
                 {
                     TempData["Error"] =
                         "Patient history was not found.";
@@ -413,7 +373,7 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
                 if (!response.IsSuccessStatusCode)
                 {
                     TempData["Error"] =
-                        await GetApiErrorMessage(
+                        await ApiErrorHelper.GetErrorMessageAsync(
                             response,
                             "Failed to load patient history.");
 
@@ -433,82 +393,134 @@ namespace HospitalManagementUI.Areas.Patients.Controllers
 
                 return View(history);
             }
-            catch (HttpRequestException ex)
+            catch (HttpRequestException)
             {
                 TempData["Error"] =
-                    "API connection error: " + ex.Message;
-
-                return RedirectToAction(nameof(Index));
-            }
-            catch (JsonException ex)
-            {
-                TempData["Error"] =
-                    "Data reading error: " + ex.Message;
-
-                return RedirectToAction(nameof(Index));
-            }
-        }
-
-        // Extract a readable error message from the API
-        private static async Task<string> GetApiErrorMessage(
-            HttpResponseMessage response,
-            string fallbackMessage)
-        {
-            var content = await response.Content
-                .ReadAsStringAsync();
-
-            if (string.IsNullOrWhiteSpace(content))
-            {
-                return fallbackMessage;
-            }
-
-            try
-            {
-                using var document =
-                    JsonDocument.Parse(content);
-
-                var root = document.RootElement;
-
-                if (root.ValueKind == JsonValueKind.Object)
-                {
-                    if (root.TryGetProperty(
-                        "detail", out var detail) &&
-                        detail.ValueKind == JsonValueKind.String)
-                    {
-                        var message = detail.GetString();
-
-                        if (!string.IsNullOrWhiteSpace(message))
-                        {
-                            return message;
-                        }
-                    }
-
-                    if (root.TryGetProperty(
-                        "title", out var title) &&
-                        title.ValueKind == JsonValueKind.String)
-                    {
-                        return title.GetString()
-                            ?? fallbackMessage;
-                    }
-                }
-
-                if (root.ValueKind == JsonValueKind.String)
-                {
-                    return root.GetString()
-                        ?? fallbackMessage;
-                }
+                    "Could not connect to Hospital API.";
             }
             catch (JsonException)
             {
-                if (content.Length <= 300 &&
-                    response.Content.Headers.ContentType?.MediaType
-                        == "text/plain")
-                {
-                    return content;
-                }
+                TempData["Error"] =
+                    "Could not read patient history.";
+            }
+            catch (TaskCanceledException)
+            {
+                TempData["Error"] =
+                    "The request timed out. Please try again.";
             }
 
-            return fallbackMessage;
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Shared patient validation
+        private bool ValidatePatient(
+            string? mrn,
+            string? name,
+            string? gender,
+            string? dateOfBirth,
+            string? phone,
+            string? address,
+            string? bloodType,
+            out DateOnly birthDate)
+        {
+            birthDate = default;
+
+            if (string.IsNullOrWhiteSpace(mrn))
+            {
+                TempData["Error"] =
+                    "Medical Record Number (MRN) is required.";
+
+                return false;
+            }
+
+            if (mrn.Trim().Length > 30)
+            {
+                TempData["Error"] =
+                    "MRN cannot exceed 30 characters.";
+
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(name) ||
+                string.IsNullOrWhiteSpace(gender))
+            {
+                TempData["Error"] =
+                    "Patient name and gender are required.";
+
+                return false;
+            }
+
+            if (name.Trim().Length > 100)
+            {
+                TempData["Error"] =
+                    "Patient name cannot exceed 100 characters.";
+
+                return false;
+            }
+
+            if (gender.Trim().Length > 20)
+            {
+                TempData["Error"] =
+                    "Gender cannot exceed 20 characters.";
+
+                return false;
+            }
+
+            if (!DateOnly.TryParseExact(
+                dateOfBirth,
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out birthDate))
+            {
+                TempData["Error"] =
+                    "Invalid date of birth. Please select a date.";
+
+                return false;
+            }
+
+            if (birthDate == DateOnly.MinValue)
+            {
+                TempData["Error"] =
+                    "Invalid date of birth.";
+
+                return false;
+            }
+
+            if (birthDate >
+                DateOnly.FromDateTime(DateTime.Today))
+            {
+                TempData["Error"] =
+                    "Date of birth cannot be in the future.";
+
+                return false;
+            }
+
+            if (phone?.Trim().Length > 20)
+            {
+                TempData["Error"] =
+                    "Phone cannot exceed 20 characters.";
+
+                return false;
+            }
+
+            if (address?.Trim().Length > 200)
+            {
+                TempData["Error"] =
+                    "Address cannot exceed 200 characters.";
+
+                return false;
+            }
+
+            if (bloodType?.Trim().Length > 100)
+            {
+                TempData["Error"] =
+                    "Blood type cannot exceed 100 characters.";
+
+                return false;
+            }
+
+            return true;
         }
     }
 }

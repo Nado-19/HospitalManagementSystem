@@ -1,4 +1,5 @@
 ﻿using HospitalManagementUI.Areas.Dashboard.Models;
+using HospitalManagementUI.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -25,31 +26,47 @@ namespace HospitalManagementUI.Areas.Dashboard.Controllers
 
             try
             {
-                var response = await _httpClient.GetAsync(
-                    "api/Dashboard");
+                using var response = await _httpClient
+                    .GetAsync("api/Dashboard");
 
                 if (response.IsSuccessStatusCode)
                 {
-                    model = await response.Content
-                        .ReadFromJsonAsync<DashboardViewModel>()
-                        ?? new DashboardViewModel();
+                    var result = await response.Content
+                        .ReadFromJsonAsync<DashboardViewModel>();
+
+                    if (result != null)
+                    {
+                        model = result;
+                    }
+                    else
+                    {
+                        TempData["Error"] =
+                            "Dashboard data could not be loaded.";
+                    }
                 }
                 else
                 {
                     TempData["Error"] =
-                        $"Failed to load dashboard data. " +
-                        $"Status: {(int)response.StatusCode}";
+                        await ApiErrorHelper.GetErrorMessageAsync(
+                            response,
+                            "Failed to load dashboard data.");
                 }
             }
-            catch (HttpRequestException ex)
+            catch (HttpRequestException)
             {
                 TempData["Error"] =
-                    "API connection error: " + ex.Message;
+                    "Could not connect to Hospital API. " +
+                    "Please make sure the API is running.";
             }
-            catch (JsonException ex)
+            catch (JsonException)
             {
                 TempData["Error"] =
-                    "Could not read dashboard data: " + ex.Message;
+                    "Could not read dashboard data.";
+            }
+            catch (TaskCanceledException)
+            {
+                TempData["Error"] =
+                    "The request timed out. Please try again.";
             }
 
             return View(model);

@@ -1,7 +1,7 @@
-﻿
-using HospitalManagementUI.Areas.Appointments.Models;
+﻿using HospitalManagementUI.Areas.Appointments.Models;
 using HospitalManagementUI.Areas.Doctors.Models;
 using HospitalManagementUI.Areas.Patients.Models;
+using HospitalManagementUI.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System.Globalization;
 using System.Net.Http.Json;
@@ -21,8 +21,9 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
                 .CreateClient("HospitalAPI");
         }
 
-
-        // GET: /Appointments/Appointments
+        // =========================================
+        // GET: Display Appointments
+        // =========================================
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -71,8 +72,9 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
             return View(appointments);
         }
 
-
+        // =========================================
         // GET: Available Appointment Slots
+        // =========================================
 
         [HttpGet]
         public async Task<IActionResult> GetAvailableSlots(
@@ -102,9 +104,10 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    var message = await GetApiErrorMessageAsync(
-                        response,
-                        "Could not load available times.");
+                    var message =
+                        await ApiErrorHelper.GetErrorMessageAsync(
+                            response,
+                            "Could not load available times.");
 
                     return StatusCode(
                         (int)response.StatusCode,
@@ -139,8 +142,9 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
             }
         }
 
-
+        // =========================================
         // POST: Create Appointment
+        // =========================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -204,7 +208,7 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
                 else
                 {
                     TempData["Error"] =
-                        await GetApiErrorMessageAsync(
+                        await ApiErrorHelper.GetErrorMessageAsync(
                             response,
                             "Failed to add appointment.");
                 }
@@ -224,8 +228,9 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-
+        // =========================================
         // POST: Edit Appointment
+        // =========================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -266,9 +271,11 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
                     PatientId,
                     DoctorId,
                     AppointmentDate = appointmentDate,
+
                     Status = Status == "Scheduled"
                         ? "Booked"
                         : Status,
+
                     Notes = Notes ?? ""
                 };
 
@@ -285,7 +292,7 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
                 else
                 {
                     TempData["Error"] =
-                        await GetApiErrorMessageAsync(
+                        await ApiErrorHelper.GetErrorMessageAsync(
                             response,
                             "Failed to update appointment.");
                 }
@@ -305,9 +312,10 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-
+        // =========================================
         // POST: Update Appointment Status
         // Connect to PATCH API
+        // =========================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -342,7 +350,7 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
                 else
                 {
                     TempData["Error"] =
-                        await GetApiErrorMessageAsync(
+                        await ApiErrorHelper.GetErrorMessageAsync(
                             response,
                             "Failed to update appointment status.");
                 }
@@ -362,8 +370,9 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-
+        // =========================================
         // POST: Delete Appointment
+        // =========================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -391,7 +400,7 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
                 else
                 {
                     TempData["Error"] =
-                        await GetApiErrorMessageAsync(
+                        await ApiErrorHelper.GetErrorMessageAsync(
                             response,
                             "Failed to delete appointment.");
                 }
@@ -409,132 +418,6 @@ namespace HospitalManagementUI.Areas.Appointments.Controllers
             }
 
             return RedirectToAction(nameof(Index));
-        }
-
-
-        // =========================================
-        // Extract Friendly API Error Messages
-        // =========================================
-
-        private static async Task<string> GetApiErrorMessageAsync(
-            HttpResponseMessage response,
-            string fallbackMessage)
-        {
-            // Do not expose internal server errors.
-
-            if ((int)response.StatusCode >= 500)
-            {
-                return "A server error occurred. Please try again.";
-            }
-
-            var responseBody = await response.Content
-                .ReadAsStringAsync();
-
-            if (string.IsNullOrWhiteSpace(responseBody))
-            {
-                return fallbackMessage;
-            }
-
-            try
-            {
-                using var document =
-                    JsonDocument.Parse(responseBody);
-
-                var root = document.RootElement;
-
-                if (root.ValueKind != JsonValueKind.Object)
-                {
-                    return fallbackMessage;
-                }
-
-
-                // 1. ProblemDetails detail
-
-                if (root.TryGetProperty("detail", out var detail) &&
-                    detail.ValueKind == JsonValueKind.String)
-                {
-                    var message = detail.GetString();
-
-                    if (!string.IsNullOrWhiteSpace(message))
-                    {
-                        return message;
-                    }
-                }
-
-
-                // 2. ValidationProblemDetails errors
-
-                if (root.TryGetProperty("errors", out var errors) &&
-                    errors.ValueKind == JsonValueKind.Object)
-                {
-                    var validationMessages = new List<string>();
-
-                    foreach (var error in errors.EnumerateObject())
-                    {
-                        if (error.Value.ValueKind ==
-                            JsonValueKind.Array)
-                        {
-                            foreach (var item in
-                                error.Value.EnumerateArray())
-                            {
-                                if (item.ValueKind ==
-                                    JsonValueKind.String)
-                                {
-                                    var message = item.GetString();
-
-                                    if (!string.IsNullOrWhiteSpace(
-                                        message))
-                                    {
-                                        validationMessages.Add(
-                                            message);
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (validationMessages.Count > 0)
-                    {
-                        return string.Join(
-                            " ",
-                            validationMessages.Distinct());
-                    }
-                }
-
-
-                // 3. Custom error message
-
-                if (root.TryGetProperty("message", out var customMessage) &&
-                    customMessage.ValueKind == JsonValueKind.String)
-                {
-                    var message = customMessage.GetString();
-
-                    if (!string.IsNullOrWhiteSpace(message))
-                    {
-                        return message;
-                    }
-                }
-
-
-                // 4. ProblemDetails title
-
-                if (root.TryGetProperty("title", out var title) &&
-                    title.ValueKind == JsonValueKind.String)
-                {
-                    var message = title.GetString();
-
-                    if (!string.IsNullOrWhiteSpace(message))
-                    {
-                        return message;
-                    }
-                }
-            }
-            catch (JsonException)
-            {
-                return fallbackMessage;
-            }
-
-            return fallbackMessage;
         }
     }
 }

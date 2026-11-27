@@ -3,10 +3,19 @@ var builder = WebApplication.CreateBuilder(args);
 // Add MVC services
 builder.Services.AddControllersWithViews();
 
+// Read API Base URL from configuration
+var apiBaseUrl = builder.Configuration["HospitalAPI:BaseUrl"];
+
+if (string.IsNullOrWhiteSpace(apiBaseUrl))
+{
+    throw new InvalidOperationException(
+        "Hospital API BaseUrl is not configured.");
+}
+
 // Connect UI to Web API
 builder.Services.AddHttpClient("HospitalAPI", client =>
 {
-    client.BaseAddress = new Uri("https://localhost:7275/");
+    client.BaseAddress = new Uri(apiBaseUrl);
 });
 
 var app = builder.Build();
@@ -18,6 +27,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
 app.UseStaticFiles();
 
 app.UseRouting();

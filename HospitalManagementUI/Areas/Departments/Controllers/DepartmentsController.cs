@@ -1,6 +1,8 @@
 ﻿using HospitalManagementUI.Areas.Departments.Models;
+using HospitalManagementUI.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace HospitalManagementUI.Areas.Departments.Controllers
 {
@@ -16,49 +18,77 @@ namespace HospitalManagementUI.Areas.Departments.Controllers
                 .CreateClient("HospitalAPI");
         }
 
-        // GET: Display departments
         [HttpGet]
         public async Task<IActionResult> Index()
         {
             try
             {
-                var departments = await _client
-                    .GetFromJsonAsync<List<Department>>(
-                        "api/Departments");
+                using var response = await _client
+                    .GetAsync("api/Departments");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ViewBag.Error =
+                        await ApiErrorHelper.GetErrorMessageAsync(
+                            response,
+                            "Failed to load departments.");
+
+                    return View(new List<Department>());
+                }
+
+                var departments = await response.Content
+                    .ReadFromJsonAsync<List<Department>>();
+
+                if (departments == null)
+                {
+                    ViewBag.Error =
+                        "Department data could not be loaded.";
+                }
 
                 return View(
                     departments ?? new List<Department>());
             }
             catch (HttpRequestException)
             {
-                ViewBag.Error = "Unable to connect to the API.";
-
-                return View(new List<Department>());
+                ViewBag.Error =
+                    "Unable to connect to Hospital API.";
             }
+            catch (JsonException)
+            {
+                ViewBag.Error =
+                    "Could not read department data.";
+            }
+            catch (TaskCanceledException)
+            {
+                ViewBag.Error =
+                    "The request timed out. Please try again.";
+            }
+
+            return View(new List<Department>());
         }
 
-        // POST: Add department
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            string name, string location)
+            string name,
+            string? location)
         {
-            if (string.IsNullOrWhiteSpace(name))
+            if (!ValidateDepartment(name, location))
             {
-                TempData["Error"] = "Department name is required.";
                 return RedirectToAction(nameof(Index));
             }
 
             var department = new
             {
-                Name = name,
-                Location = location ?? string.Empty
+                Name = name.Trim(),
+                Location = location?.Trim() ?? string.Empty
             };
 
             try
             {
-                var response = await _client.PostAsJsonAsync(
-                    "api/Departments", department);
+                using var response = await _client
+                    .PostAsJsonAsync(
+                        "api/Departments", department);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -68,39 +98,57 @@ namespace HospitalManagementUI.Areas.Departments.Controllers
                 else
                 {
                     TempData["Error"] =
-                        "Unable to add department.";
+                        await ApiErrorHelper.GetErrorMessageAsync(
+                            response,
+                            "Unable to add department.");
                 }
             }
             catch (HttpRequestException)
             {
-                TempData["Error"] = "Unable to connect to the API.";
+                TempData["Error"] =
+                    "Unable to connect to Hospital API.";
+            }
+            catch (TaskCanceledException)
+            {
+                TempData["Error"] =
+                    "The request timed out. Reload the page " +
+                    "before trying again.";
             }
 
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: Edit department
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
-            int id, string name, string location)
+            int id,
+            string name,
+            string? location)
         {
-            if (string.IsNullOrWhiteSpace(name))
+            if (id <= 0)
             {
-                TempData["Error"] = "Department name is required.";
+                TempData["Error"] =
+                    "Invalid department ID.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!ValidateDepartment(name, location))
+            {
                 return RedirectToAction(nameof(Index));
             }
 
             var department = new
             {
-                Name = name,
-                Location = location ?? string.Empty
+                Name = name.Trim(),
+                Location = location?.Trim() ?? string.Empty
             };
 
             try
             {
-                var response = await _client.PutAsJsonAsync(
-                    $"api/Departments/{id}", department);
+                using var response = await _client
+                    .PutAsJsonAsync(
+                        $"api/Departments/{id}", department);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -110,26 +158,42 @@ namespace HospitalManagementUI.Areas.Departments.Controllers
                 else
                 {
                     TempData["Error"] =
-                        "Unable to update department.";
+                        await ApiErrorHelper.GetErrorMessageAsync(
+                            response,
+                            "Unable to update department.");
                 }
             }
             catch (HttpRequestException)
             {
-                TempData["Error"] = "Unable to connect to the API.";
+                TempData["Error"] =
+                    "Unable to connect to Hospital API.";
+            }
+            catch (TaskCanceledException)
+            {
+                TempData["Error"] =
+                    "The request timed out. Reload the page " +
+                    "before trying again.";
             }
 
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: Delete department
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
+            if (id <= 0)
+            {
+                TempData["Error"] =
+                    "Invalid department ID.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             try
             {
-                var response = await _client.DeleteAsync(
-                    $"api/Departments/{id}");
+                using var response = await _client
+                    .DeleteAsync($"api/Departments/{id}");
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -139,15 +203,55 @@ namespace HospitalManagementUI.Areas.Departments.Controllers
                 else
                 {
                     TempData["Error"] =
-                        "Unable to delete department.";
+                        await ApiErrorHelper.GetErrorMessageAsync(
+                            response,
+                            "Unable to delete department.");
                 }
             }
             catch (HttpRequestException)
             {
-                TempData["Error"] = "Unable to connect to the API.";
+                TempData["Error"] =
+                    "Unable to connect to Hospital API.";
+            }
+            catch (TaskCanceledException)
+            {
+                TempData["Error"] =
+                    "The request timed out. Reload the page " +
+                    "before trying again.";
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        private bool ValidateDepartment(
+            string? name,
+            string? location)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                TempData["Error"] =
+                    "Department name is required.";
+
+                return false;
+            }
+
+            if (name.Trim().Length > 100)
+            {
+                TempData["Error"] =
+                    "Department name cannot exceed 100 characters.";
+
+                return false;
+            }
+
+            if (location?.Trim().Length > 200)
+            {
+                TempData["Error"] =
+                    "Location cannot exceed 200 characters.";
+
+                return false;
+            }
+
+            return true;
         }
     }
 }

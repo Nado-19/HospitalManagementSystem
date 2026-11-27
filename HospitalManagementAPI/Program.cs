@@ -1,4 +1,3 @@
-
 using HospitalManagementAPI.Data;
 using HospitalManagementAPI.Exceptions;
 using HospitalManagementAPI.Middleware;
@@ -50,6 +49,9 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<
     IAppointmentService, AppointmentService>();
+
+builder.Services.AddScoped<
+    IDashboardService, DashboardService>();
 
 // Global Exception Handling
 builder.Services.AddProblemDetails();
