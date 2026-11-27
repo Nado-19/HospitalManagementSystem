@@ -1,0 +1,230 @@
+﻿
+/* =========================================
+   Patient Appointment History
+========================================= */
+
+.history-page {
+    width: 100%;
+}
+
+
+/* =========================================
+   Patient Profile
+========================================= */
+
+.history-patient-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.history-patient-avatar {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    border-radius: 16px;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .history-patient-avatar svg {
+        width: 34px;
+        height: 34px;
+    }
+
+.history-patient-name {
+    color: var(--text-primary);
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+}
+
+.history-patient-subtitle {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin: 0;
+}
+
+
+/* =========================================
+   Patient Information Details
+========================================= */
+
+.history-detail {
+    height: 100%;
+    min-height: 78px;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.history-detail-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 7px;
+}
+
+.history-detail-value {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   Appointment Statistics
+========================================= */
+
+.history-stat-card {
+    --history-stat-color: var(--primary);
+    border-top: 3px solid var(--history-stat-color);
+}
+
+    .history-stat-card .card-body {
+        padding: 18px 16px;
+    }
+
+.history-stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+
+.history-stat-number {
+    color: var(--history-stat-color);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================
+   Statistics Status Colors
+========================================= */
+
+.history-stat-total {
+    --history-stat-color: var(--primary);
+}
+
+.history-stat-booked {
+    --history-stat-color: #2563eb;
+}
+
+.history-stat-checkedin {
+    --history-stat-color: #0d9488;
+}
+
+.history-stat-completed {
+    --history-stat-color: #15803d;
+}
+
+.history-stat-cancelled {
+    --history-stat-color: #dc2626;
+}
+
+.history-stat-noshow {
+    --history-stat-color: #d97706;
+}
+
+
+/* =========================================
+   Appointment History Table
+========================================= */
+
+.history-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.history-appointment-notes {
+    min-width: 180px;
+    max-width: 300px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.history-page .management-entity {
+    min-width: 150px;
+}
+
+
+/* =========================================
+   Responsive Design
+========================================= */
+
+@media (max-width: 768px) {
+
+    .history-patient-profile {
+        gap: 12px;
+        padding-bottom: 18px;
+        margin-bottom: 18px;
+    }
+
+    .history-patient-avatar {
+        width: 54px;
+        height: 54px;
+        min-width: 54px;
+        border-radius: 12px;
+    }
+
+        .history-patient-avatar svg {
+            width: 28px;
+            height: 28px;
+        }
+
+    .history-patient-name {
+        font-size: 18px;
+    }
+
+    .history-patient-subtitle {
+        font-size: 12px;
+    }
+
+    .history-detail {
+        padding: 12px 14px;
+    }
+
+    .history-stat-card .card-body {
+        padding: 14px;
+    }
+
+    .history-stat-number {
+        font-size: 26px;
+    }
+
+    .history-stat-label {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .history-patient-name {
+        font-size: 16px;
+    }
+
+    .history-detail-value {
+        font-size: 13px;
+    }
+
+    .history-stat-number {
+        font-size: 24px;
+    }
+}

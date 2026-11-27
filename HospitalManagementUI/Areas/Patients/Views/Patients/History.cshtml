@@ -5,350 +5,389 @@
 @{
     ViewData["Title"] = "Patient History";
     Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var patient = Model.Patient;
+
+    var statistics = new[]
+    {
+        new
+        {
+            Label = "Total Appointments",
+            Count = Model.TotalAppointments,
+            CssClass = "history-stat-total"
+        },
+        new
+        {
+            Label = "Booked",
+            Count = Model.BookedAppointments,
+            CssClass = "history-stat-booked"
+        },
+        new
+        {
+            Label = "Checked In",
+            Count = Model.CheckedInAppointments,
+            CssClass = "history-stat-checkedin"
+        },
+        new
+        {
+            Label = "Completed",
+            Count = Model.CompletedAppointments,
+            CssClass = "history-stat-completed"
+        },
+        new
+        {
+            Label = "Cancelled",
+            Count = Model.CancelledAppointments,
+            CssClass = "history-stat-cancelled"
+        },
+        new
+        {
+            Label = "No Show",
+            Count = Model.NoShowAppointments,
+            CssClass = "history-stat-noshow"
+        }
+    };
 }
 
-<style>
-    .history-page .page-heading {
-        color: #17354c;
-        font-weight: 700;
-    }
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/management.css"
+          asp-append-version="true" />
 
-    .history-page .section-card {
-        background: #fff;
-        border: 1px solid #e6edf2;
-        border-radius: 14px;
-        padding: 24px;
-        box-shadow: 0 3px 12px rgba(0,0,0,.04);
-    }
+    <link rel="stylesheet"
+          href="~/css/patient-history.css"
+          asp-append-version="true" />
+}
 
-    .history-page .section-title {
-        color: #17354c;
-        font-weight: 700;
-        font-size: 18px;
-    }
-
-    .history-page .stat-card {
-        background: #fff;
-        border: 1px solid #e6edf2;
-        border-radius: 14px;
-        padding: 20px;
-        height: 100%;
-        box-shadow: 0 3px 12px rgba(0,0,0,.04);
-    }
-
-    .history-page .stat-label {
-        color: #64748b;
-        font-size: 14px;
-        margin-bottom: 8px;
-    }
-
-    .history-page .stat-number {
-        font-size: 30px;
-        font-weight: 700;
-    }
-
-    .history-page .patient-label {
-        color: #64748b;
-        font-size: 13px;
-        margin-bottom: 5px;
-    }
-
-    .history-page .patient-value {
-        color: #17354c;
-        font-size: 16px;
-        font-weight: 600;
-        overflow-wrap: anywhere;
-    }
-
-    .history-page .mrn-badge {
-        display: inline-block;
-        padding: 6px 12px;
-        border-radius: 8px;
-        background: #e0f2fe;
-        color: #0369a1;
-        font-weight: 600;
-    }
-
-    .history-page .table th {
-        background: #f2f7f9;
-        color: #17354c;
-        font-weight: 600;
-        padding: 15px;
-        white-space: nowrap;
-    }
-
-    .history-page .table td {
-        padding: 15px;
-        vertical-align: middle;
-    }
-
-    .history-page .status-badge {
-        display: inline-block;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .history-page .status-booked {
-        background: #dbeafe;
-        color: #1d4ed8;
-    }
-
-    .history-page .status-checkedin {
-        background: #fef3c7;
-        color: #92400e;
-    }
-
-    .history-page .status-completed {
-        background: #dcfce7;
-        color: #166534;
-    }
-
-    .history-page .status-cancelled {
-        background: #fee2e2;
-        color: #b91c1c;
-    }
-
-    .history-page .status-noshow {
-        background: #f1f5f9;
-        color: #475569;
-    }
-
-    .history-page .btn-teal {
-        background: #078b89;
-        border-color: #078b89;
-        color: #fff;
-    }
-
-        .history-page .btn-teal:hover {
-            background: #067473;
-            border-color: #067473;
-            color: #fff;
-        }
-
-    .history-page .appointment-notes {
-        min-width: 180px;
-        max-width: 300px;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-</style>
-
-<div class="container-fluid py-4 history-page">
+<div class="management-page history-page">
 
     <!-- Page Header -->
-    <div class="d-flex flex-wrap justify-content-between
-        align-items-center gap-3 mb-4">
+
+    <div class="page-header">
 
         <div>
-            <h2 class="page-heading mb-1">
-                Patient Appointment History
-            </h2>
 
-            <p class="text-muted mb-0">
+            <h1 class="page-title">
+                Patient Appointment History
+            </h1>
+
+            <p class="page-subtitle">
                 View patient information and appointment records.
             </p>
+
         </div>
 
         <a asp-area="Patients"
            asp-controller="Patients"
            asp-action="Index"
-           class="btn btn-teal">
-            &larr; Back to Patients
+           class="btn btn-outline-primary management-button">
+
+            <svg viewBox="0 0 24 24">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+
+            Back to Patients
+
         </a>
 
     </div>
 
+
     <!-- Patient Information -->
-    <div class="section-card mb-4">
 
-        <h5 class="section-title mb-4">
-            Patient Information
-        </h5>
+    <div class="card mb-4">
 
-        <div class="row g-4">
+        <div class="card-header management-section-header">
 
-            <div class="col-md-4 col-sm-6">
-                <div class="patient-label">
-                    Patient Name
-                </div>
+            <div>
 
-                <div class="patient-value">
-                    @Model.Patient.Name
-                </div>
+                <h2 class="management-section-title">
+                    Patient Information
+                </h2>
+
+                <p class="management-section-subtitle">
+                    Personal and medical record details.
+                </p>
+
             </div>
 
-            <div class="col-md-4 col-sm-6">
-                <div class="patient-label">
-                    Medical Record Number
+            <span class="management-mrn-badge">
+
+                @patient.MRN
+
+            </span>
+
+        </div>
+
+        <div class="card-body">
+
+            <!-- Patient Profile -->
+
+            <div class="history-patient-profile">
+
+                <div class="history-patient-avatar">
+
+                    <svg viewBox="0 0 24 24">
+
+                        <circle cx="12" cy="8" r="4" />
+
+                        <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+
+                    </svg>
+
                 </div>
 
-                <span class="mrn-badge">
-                    @Model.Patient.MRN
-                </span>
+                <div>
+
+                    <h2 class="history-patient-name">
+
+                        @patient.Name
+
+                    </h2>
+
+                    <p class="history-patient-subtitle">
+
+                        Patient Medical Record
+
+                    </p>
+
+                </div>
+
             </div>
 
-            <div class="col-md-4 col-sm-6">
-                <div class="patient-label">
-                    Gender
+
+            <!-- Patient Details -->
+
+            <div class="row g-3">
+
+                <!-- Patient Name -->
+
+                <div class="col-lg-4 col-sm-6">
+
+                    <div class="history-detail">
+
+                        <div class="history-detail-label">
+                            Patient Name
+                        </div>
+
+                        <div class="history-detail-value">
+                            @patient.Name
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <div class="patient-value">
-                    @Model.Patient.Gender
-                </div>
-            </div>
 
-            <div class="col-md-4 col-sm-6">
-                <div class="patient-label">
-                    Date of Birth
-                </div>
+                <!-- MRN -->
 
-                <div class="patient-value">
-                    @Model.Patient.DateOfBirth.ToString(
-                        "dd/MM/yyyy",
-                        CultureInfo.InvariantCulture)
-                </div>
-            </div>
+                <div class="col-lg-4 col-sm-6">
 
-            <div class="col-md-4 col-sm-6">
-                <div class="patient-label">
-                    Phone Number
+                    <div class="history-detail">
+
+                        <div class="history-detail-label">
+                            Medical Record Number
+                        </div>
+
+                        <div class="history-detail-value">
+                            @patient.MRN
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <div class="patient-value">
-                    @(string.IsNullOrWhiteSpace(Model.Patient.Phone)
-                        ? "-"
-                        : Model.Patient.Phone)
-                </div>
-            </div>
 
-            <div class="col-md-4 col-sm-6">
-                <div class="patient-label">
-                    Blood Type
+                <!-- Gender -->
+
+                <div class="col-lg-4 col-sm-6">
+
+                    <div class="history-detail">
+
+                        <div class="history-detail-label">
+                            Gender
+                        </div>
+
+                        <div class="history-detail-value">
+
+                            <span class="management-neutral-badge">
+
+                                @patient.Gender
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <div class="patient-value">
-                    @(string.IsNullOrWhiteSpace(Model.Patient.BloodType)
-                        ? "-"
-                        : Model.Patient.BloodType)
+
+                <!-- Date of Birth -->
+
+                <div class="col-lg-4 col-sm-6">
+
+                    <div class="history-detail">
+
+                        <div class="history-detail-label">
+                            Date of Birth
+                        </div>
+
+                        <div class="history-detail-value">
+
+                            @patient.DateOfBirth.ToString(
+                                "dd MMM yyyy",
+                                CultureInfo.InvariantCulture)
+
+                        </div>
+
+                    </div>
+
                 </div>
+
+
+                <!-- Phone -->
+
+                <div class="col-lg-4 col-sm-6">
+
+                    <div class="history-detail">
+
+                        <div class="history-detail-label">
+                            Phone Number
+                        </div>
+
+                        <div class="history-detail-value">
+
+                            @(string.IsNullOrWhiteSpace(patient.Phone)
+                                ? "—"
+                                : patient.Phone)
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Blood Type -->
+
+                <div class="col-lg-4 col-sm-6">
+
+                    <div class="history-detail">
+
+                        <div class="history-detail-label">
+                            Blood Type
+                        </div>
+
+                        <div class="history-detail-value">
+
+                            @if (!string.IsNullOrWhiteSpace(patient.BloodType))
+                            {
+                                <span class="management-blood-badge">
+
+                                    @patient.BloodType
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
             </div>
 
         </div>
+
     </div>
+
+
+    <!-- Appointment Statistics Header -->
+
+    <div class="mb-3">
+
+        <h2 class="management-section-title">
+            Appointment Overview
+        </h2>
+
+        <p class="management-section-subtitle">
+            Summary of appointments by status.
+        </p>
+
+    </div>
+
 
     <!-- Appointment Statistics -->
+
     <div class="row g-3 mb-4">
 
-        <!-- Total -->
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="stat-card">
-                <div class="stat-label">
-                    Total Appointments
+        @foreach (var statistic in statistics)
+        {
+            <div class="col-xl-2 col-md-4 col-6">
+
+                <div class="card history-stat-card @statistic.CssClass h-100">
+
+                    <div class="card-body">
+
+                        <div class="history-stat-label">
+
+                            @statistic.Label
+
+                        </div>
+
+                        <div class="history-stat-number">
+
+                            @statistic.Count
+
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <div class="stat-number"
-                     style="color:#078b89;">
-                    @Model.TotalAppointments
-                </div>
             </div>
-        </div>
-
-        <!-- Booked -->
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="stat-card">
-                <div class="stat-label">
-                    Booked
-                </div>
-
-                <div class="stat-number"
-                     style="color:#2563eb;">
-                    @Model.BookedAppointments
-                </div>
-            </div>
-        </div>
-
-        <!-- Checked In -->
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="stat-card">
-                <div class="stat-label">
-                    Checked In
-                </div>
-
-                <div class="stat-number"
-                     style="color:#ca8a04;">
-                    @Model.CheckedInAppointments
-                </div>
-            </div>
-        </div>
-
-        <!-- Completed -->
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="stat-card">
-                <div class="stat-label">
-                    Completed
-                </div>
-
-                <div class="stat-number"
-                     style="color:#16a34a;">
-                    @Model.CompletedAppointments
-                </div>
-            </div>
-        </div>
-
-        <!-- Cancelled -->
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="stat-card">
-                <div class="stat-label">
-                    Cancelled
-                </div>
-
-                <div class="stat-number"
-                     style="color:#dc2626;">
-                    @Model.CancelledAppointments
-                </div>
-            </div>
-        </div>
-
-        <!-- No Show -->
-        <div class="col-xl-2 col-md-4 col-6">
-            <div class="stat-card">
-                <div class="stat-label">
-                    No Show
-                </div>
-
-                <div class="stat-number"
-                     style="color:#64748b;">
-                    @Model.NoShowAppointments
-                </div>
-            </div>
-        </div>
+        }
 
     </div>
 
+
     <!-- Appointment History Table -->
-    <div class="section-card">
 
-        <div class="d-flex flex-wrap justify-content-between
-            align-items-center gap-2 mb-3">
+    <div class="card">
 
-            <h5 class="section-title mb-0">
-                Appointment History
-            </h5>
+        <div class="card-header management-section-header">
 
-            <span class="mrn-badge">
-                Total: @Model.TotalAppointments
+            <div>
+
+                <h2 class="management-section-title">
+                    Appointment History
+                </h2>
+
+                <p class="management-section-subtitle">
+                    All appointment records for this patient.
+                </p>
+
+            </div>
+
+            <span class="management-record-count">
+
+                @Model.TotalAppointments Records
+
             </span>
 
         </div>
 
         <div class="table-responsive">
 
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle">
 
                 <thead>
+
                     <tr>
                         <th>ID</th>
                         <th>Doctor</th>
@@ -358,6 +397,7 @@
                         <th>Status</th>
                         <th>Notes</th>
                     </tr>
+
                 </thead>
 
                 <tbody>
@@ -366,17 +406,47 @@
                          Model.Appointments.Count == 0)
                     {
                         <tr>
-                            <td colspan="7"
-                                class="text-center text-muted py-5">
 
-                                <h6>No appointments found.</h6>
+                            <td colspan="7">
 
-                                <p class="mb-0">
-                                    This patient does not have
-                                    any appointment records yet.
-                                </p>
+                                <div class="empty-state py-5">
+
+                                    <div class="management-stat-icon mx-auto mb-3">
+
+                                        <svg viewBox="0 0 24 24">
+
+                                            <rect x="3" y="5"
+                                                  width="18" height="16"
+                                                  rx="2" />
+
+                                            <path d="M16 3v4M8 3v4M3 10h18" />
+
+                                            <path d="M9 15h6" />
+
+                                        </svg>
+
+                                    </div>
+
+                                    <h6>No appointments found</h6>
+
+                                    <p>
+                                        This patient does not have
+                                        any appointment records yet.
+                                    </p>
+
+                                    <a asp-area="Appointments"
+                                       asp-controller="Appointments"
+                                       asp-action="Index"
+                                       class="btn btn-sm btn-outline-primary management-button">
+
+                                        View Appointments
+
+                                    </a>
+
+                                </div>
 
                             </td>
+
                         </tr>
                     }
                     else
@@ -391,7 +461,7 @@
                                 "Completed" => "status-completed",
                                 "Cancelled" => "status-cancelled",
                                 "NoShow" => "status-noshow",
-                                _ => "status-noshow"
+                                _ => "management-neutral-badge"
                             };
 
                             var statusText = appointment.Status switch
@@ -404,37 +474,97 @@
 
                             <tr>
 
-                                <td>
-                                    @appointment.Id
+                                <!-- Appointment ID -->
+
+                                <td class="management-record-id">
+
+                                    #@appointment.Id
+
                                 </td>
 
-                                <td class="fw-semibold">
-                                    @appointment.DoctorName
-                                </td>
+
+                                <!-- Doctor -->
 
                                 <td>
-                                    @appointment.Specialization
+
+                                    <div class="management-entity">
+
+                                        <div class="management-entity-icon">
+
+                                            <svg viewBox="0 0 24 24">
+
+                                                <circle cx="12" cy="7" r="4" />
+
+                                                <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+
+                                                <path d="M12 16v4M10 18h4" />
+
+                                            </svg>
+
+                                        </div>
+
+                                        <div class="management-entity-name">
+
+                                            @appointment.DoctorName
+
+                                        </div>
+
+                                    </div>
+
                                 </td>
 
+
+                                <!-- Specialization -->
+
                                 <td>
-                                    @appointment.AppointmentDate.ToString(
-                                        "dd/MM/yyyy",
-                                        CultureInfo.InvariantCulture)
+
+                                    @(string.IsNullOrWhiteSpace(appointment.Specialization)
+                                        ? "—"
+                                        : appointment.Specialization)
+
                                 </td>
+
+
+                                <!-- Date -->
 
                                 <td class="text-nowrap">
+
+                                    @appointment.AppointmentDate.ToString(
+                                        "dd MMM yyyy",
+                                        CultureInfo.InvariantCulture)
+
+                                </td>
+
+
+                                <!-- Time -->
+
+                                <td class="text-nowrap">
+
                                     @appointment.AppointmentDate.ToString(
                                         "hh:mm tt",
                                         CultureInfo.InvariantCulture)
+
                                 </td>
+
+
+                                <!-- Status -->
 
                                 <td>
+
                                     <span class="status-badge @statusClass">
+
+                                        <span class="management-status-dot"></span>
+
                                         @statusText
+
                                     </span>
+
                                 </td>
 
-                                <td class="appointment-notes">@(string.IsNullOrWhiteSpace(appointment.Notes) ? "-" : appointment.Notes)</td>
+
+                                <!-- Notes -->
+
+                                <td class="history-appointment-notes">@(string.IsNullOrWhiteSpace(appointment.Notes) ? "—" : appointment.Notes)</td>
 
                             </tr>
                         }
@@ -443,6 +573,19 @@
                 </tbody>
 
             </table>
+
+        </div>
+
+        <div class="card-footer">
+
+            <div class="management-table-footer">
+
+                Showing
+                <strong>@(Model.Appointments?.Count ?? 0)</strong>
+                appointment records for
+                <strong>@patient.Name</strong>.
+
+            </div>
 
         </div>
 
