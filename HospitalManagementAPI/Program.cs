@@ -1,3 +1,4 @@
+
 using HospitalManagementAPI.Data;
 using HospitalManagementAPI.Exceptions;
 using HospitalManagementAPI.Middleware;
@@ -11,11 +12,31 @@ var builder = WebApplication.CreateBuilder(args);
 // Controllers
 builder.Services.AddControllers();
 
-// Database Connection
+// Database Connection and Seed Data
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
+{
     options.UseSqlServer(
         builder.Configuration.GetConnectionString(
-            "DefaultConnection")));
+            "DefaultConnection"));
+
+    // Synchronous Seed Data
+    options.UseSeeding((context, _) =>
+    {
+        DbSeeder.Seed(
+            (ApplicationDbContext)context);
+    });
+
+    // Asynchronous Seed Data
+    options.UseAsyncSeeding(async (
+        context,
+        _,
+        cancellationToken) =>
+    {
+        await DbSeeder.SeedAsync(
+            (ApplicationDbContext)context,
+            cancellationToken);
+    });
+});
 
 // Register Services
 builder.Services.AddScoped<
