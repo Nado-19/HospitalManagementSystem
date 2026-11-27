@@ -22,264 +22,51 @@
 
     var startPage = Math.Max(1, Model.Page - 2);
     var endPage = Math.Min(Model.TotalPages, Model.Page + 2);
+
+    var bloodTypes = new[]
+    {
+        "A+", "A-", "B+", "B-",
+        "AB+", "AB-", "O+", "O-"
+    };
 }
 
-<style>
-    .patients-page .page-heading {
-        color: #17354c;
-        font-weight: 700;
-    }
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/management.css"
+          asp-append-version="true" />
+}
 
-    .patients-page .stat-card {
-        background: #fff;
-        border: 1px solid #e6edf2;
-        border-radius: 14px;
-        padding: 22px;
-        box-shadow: 0 3px 12px rgba(0,0,0,.04);
-    }
-
-    .patients-page .stat-number {
-        color: #078b89;
-        font-size: 32px;
-        font-weight: 700;
-    }
-
-    .patients-page .table-card {
-        background: #fff;
-        border: 1px solid #e6edf2;
-        border-radius: 14px;
-        overflow: hidden;
-        box-shadow: 0 3px 12px rgba(0,0,0,.04);
-    }
-
-    .patients-page .table th {
-        background-color: #f2f7f9;
-        color: #17354c;
-        font-weight: 600;
-        padding: 15px;
-        white-space: nowrap;
-    }
-
-    .patients-page .table td {
-        padding: 15px;
-        vertical-align: middle;
-    }
-
-    .patients-page .btn-teal {
-        background: #078b89;
-        border-color: #078b89;
-        color: #fff;
-    }
-
-        .patients-page .btn-teal:hover {
-            background: #067473;
-            border-color: #067473;
-            color: #fff;
-        }
-
-    .patients-page .gender-badge {
-        display: inline-block;
-        padding: 5px 12px;
-        border-radius: 20px;
-        background: #e6f5f4;
-        color: #067473;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .patients-page .mrn-badge {
-        display: inline-block;
-        padding: 6px 12px;
-        border-radius: 8px;
-        background: #e0f2fe;
-        color: #0369a1;
-        font-size: 13px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    /* Search Card */
-
-    .patients-page .search-card {
-        background: #fff;
-        border: 1px solid #e6edf2;
-        border-radius: 14px;
-        padding: 20px;
-        box-shadow: 0 3px 12px rgba(0,0,0,.04);
-    }
-
-    .patients-page .search-label {
-        color: #17354c;
-        font-weight: 600;
-    }
-
-    .patients-page .search-input {
-        min-height: 42px;
-        border-color: #dce5eb;
-    }
-
-        .patients-page .search-input:focus {
-            border-color: #078b89;
-            box-shadow: 0 0 0 3px rgba(7,139,137,.12);
-        }
-
-    .patients-page .search-btn {
-        min-height: 42px;
-        min-width: 95px;
-    }
-
-    .patients-page .search-result {
-        background: #e6f5f4;
-        color: #067473;
-        border-radius: 8px;
-        padding: 10px 14px;
-        font-size: 14px;
-    }
-
-    /* Pagination */
-
-    .patients-page .pagination-footer {
-        padding: 18px 20px;
-        border-top: 1px solid #e6edf2;
-        background: #fff;
-    }
-
-    .patients-page .pagination {
-        margin-bottom: 0;
-        flex-wrap: wrap;
-        gap: 4px;
-    }
-
-    .patients-page .page-link {
-        color: #17354c;
-        border-color: #e6edf2;
-        border-radius: 7px !important;
-        padding: 8px 13px;
-    }
-
-        .patients-page .page-link:hover {
-            background: #e6f5f4;
-            color: #067473;
-        }
-
-    .patients-page .page-item.active .page-link {
-        background: #078b89;
-        border-color: #078b89;
-        color: #fff;
-    }
-
-    .patients-page .page-item.disabled .page-link {
-        background: #f5f7f9;
-        color: #a0aab3;
-    }
-
-    .patients-page .pagination-info {
-        font-size: 14px;
-        color: #6c757d;
-    }
-
-    /* Fix Add and Edit Modal Scrolling */
-
-    #addPatientModal .modal-dialog,
-    #editPatientModal .modal-dialog {
-        height: calc(100dvh - 40px);
-        max-height: calc(100dvh - 40px);
-        margin-top: 20px;
-        margin-bottom: 20px;
-    }
-
-    #addPatientModal .modal-content,
-    #editPatientModal .modal-content {
-        display: flex;
-        flex-direction: column;
-        max-height: 100%;
-        min-height: 0;
-        overflow: hidden;
-    }
-
-    #addPatientModal form,
-    #editPatientModal form {
-        display: flex;
-        flex-direction: column;
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow: hidden;
-    }
-
-    #addPatientModal .modal-body,
-    #editPatientModal .modal-body {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
-        padding: 20px;
-    }
-
-    #addPatientModal .modal-header,
-    #addPatientModal .modal-footer,
-    #editPatientModal .modal-header,
-    #editPatientModal .modal-footer {
-        flex-shrink: 0;
-        background-color: #fff;
-    }
-
-    #addPatientModal .modal-footer,
-    #editPatientModal .modal-footer {
-        border-top: 1px solid #e6edf2;
-        padding: 15px;
-    }
-
-    #addPatientModal .modal-body::-webkit-scrollbar,
-    #editPatientModal .modal-body::-webkit-scrollbar {
-        width: 7px;
-    }
-
-    #addPatientModal .modal-body::-webkit-scrollbar-thumb,
-    #editPatientModal .modal-body::-webkit-scrollbar-thumb {
-        background: #b8cbd3;
-        border-radius: 10px;
-    }
-
-    #addPatientModal .modal-body::-webkit-scrollbar-track,
-    #editPatientModal .modal-body::-webkit-scrollbar-track {
-        background: #f2f7f9;
-    }
-
-    .patient-save-btn {
-        background-color: #078b89;
-        border-color: #078b89;
-        color: #fff;
-    }
-
-        .patient-save-btn:hover {
-            background-color: #067473;
-            border-color: #067473;
-            color: #fff;
-        }
-</style>
-
-<div class="patients-page">
+<div class="management-page patients-page">
 
     <!-- Page Header -->
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-        <div>
-            <h2 class="page-heading mb-1">
-                Patients Management
-            </h2>
+    <div class="page-header">
 
-            <p class="text-muted mb-0">
-                Manage hospital patients and their information
+        <div>
+            <h1 class="page-title">
+                Patients Management
+            </h1>
+
+            <p class="page-subtitle">
+                Manage patient records and medical information.
             </p>
         </div>
 
         <button type="button"
-                class="btn btn-teal"
+                class="btn btn-primary management-button"
                 data-bs-toggle="modal"
                 data-bs-target="#addPatientModal">
-            + Add Patient
+
+            <svg viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+
+            Add Patient
+
         </button>
+
     </div>
+
 
     <!-- Success Message -->
     @if (TempData["Success"] != null)
@@ -294,8 +81,10 @@
                     data-bs-dismiss="alert"
                     aria-label="Close">
             </button>
+
         </div>
     }
+
 
     <!-- Error Message -->
     @if (TempData["Error"] != null)
@@ -310,95 +99,181 @@
                     data-bs-dismiss="alert"
                     aria-label="Close">
             </button>
+
         </div>
     }
 
+
     <!-- Statistics -->
 
-    <div class="row mb-4">
-        <div class="col-md-4">
-            <div class="stat-card">
+    <div class="row g-3 mb-4">
 
-                <div class="text-muted mb-2">
-                    @(hasSearch
-                        ? "Matching Patients"
-                        : "Total Patients")
-                </div>
+        <div class="col-xl-4 col-md-6">
 
-                <div class="stat-number">
-                    @Model.TotalCount
+            <div class="card management-stat-card h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="management-stat-icon">
+
+                            <svg viewBox="0 0 24 24">
+
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+
+                                <circle cx="9" cy="7" r="4" />
+
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <div class="management-stat-label">
+
+                                @(hasSearch
+                                    ? "Matching Patients"
+                                    : "Total Patients")
+
+                            </div>
+
+                            <div class="management-stat-number">
+
+                                @Model.TotalCount
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
             </div>
+
         </div>
+
     </div>
+
 
     <!-- Search Card -->
 
-    <div class="search-card mb-4">
+    <div class="card mb-4">
 
-        <form asp-area="Patients"
-              asp-controller="Patients"
-              asp-action="Index"
-              method="get">
+        <div class="card-body">
 
-            <input type="hidden"
-                   name="page"
-                   value="1" />
+            <form asp-area="Patients"
+                  asp-controller="Patients"
+                  asp-action="Index"
+                  method="get">
 
-            <label for="patientSearch"
-                   class="form-label search-label">
-                Search Patients
-            </label>
+                <input type="hidden"
+                       name="page"
+                       value="1" />
 
-            <div class="d-flex flex-wrap gap-2">
+                <label for="patientSearch"
+                       class="form-label">
 
-                <input type="search"
-                       name="search"
-                       id="patientSearch"
-                       value="@Model.Search"
-                       class="form-control search-input flex-grow-1"
-                       style="flex-basis: 240px; width: auto;"
-                       placeholder="Search by patient name or MRN..."
-                       autocomplete="off" />
+                    Search Patients
 
-                <button type="submit"
-                        class="btn btn-teal search-btn">
-                    Search
-                </button>
+                </label>
 
-                <a asp-area="Patients"
-                   asp-controller="Patients"
-                   asp-action="Index"
-                   asp-route-page="1"
-                   asp-route-search=""
-                   class="btn btn-outline-secondary search-btn d-flex align-items-center justify-content-center">
-                    Clear
-                </a>
+                <div class="d-flex flex-wrap gap-2">
 
-            </div>
-        </form>
+                    <input type="search"
+                           name="search"
+                           id="patientSearch"
+                           value="@Model.Search"
+                           class="form-control flex-grow-1"
+                           style="flex-basis: 240px; width: auto;"
+                           placeholder="Search by patient name or MRN..."
+                           autocomplete="off" />
 
-        @if (hasSearch)
-        {
-            <div class="search-result mt-3">
-                Found <strong>@Model.TotalCount</strong>
-                patient(s) matching
-                <strong>"@Model.Search"</strong>.
-            </div>
-        }
+                    <button type="submit"
+                            class="btn btn-primary management-button">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <circle cx="11" cy="11" r="7" />
+
+                            <path d="m20 20-4-4" />
+
+                        </svg>
+
+                        Search
+
+                    </button>
+
+                    <a asp-area="Patients"
+                       asp-controller="Patients"
+                       asp-action="Index"
+                       asp-route-page="1"
+                       asp-route-search=""
+                       class="btn btn-outline-secondary management-button">
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="m6 6 12 12M18 6 6 18" />
+                        </svg>
+
+                        Clear
+
+                    </a>
+
+                </div>
+
+            </form>
+
+            @if (hasSearch)
+            {
+                <div class="management-search-result mt-3">
+
+                    Found <strong>@Model.TotalCount</strong>
+                    patient(s) matching
+                    <strong>"@Model.Search"</strong>.
+
+                </div>
+            }
+
+        </div>
 
     </div>
 
+
     <!-- Patients Table -->
 
-    <div class="table-card">
+    <div class="card">
+
+        <div class="card-header management-section-header">
+
+            <div>
+
+                <h2 class="management-section-title">
+                    Patients Directory
+                </h2>
+
+                <p class="management-section-subtitle">
+                    View and manage registered patient records.
+                </p>
+
+            </div>
+
+            <span class="management-record-count">
+
+                @Model.TotalCount Records
+
+            </span>
+
+        </div>
 
         <div class="table-responsive">
 
-            <table class="table table-hover mb-0">
+            <table class="table table-hover align-middle">
 
                 <thead>
+
                     <tr>
                         <th>ID</th>
                         <th>MRN</th>
@@ -410,139 +285,244 @@
                         <th>Address</th>
                         <th>Actions</th>
                     </tr>
+
                 </thead>
 
                 <tbody>
 
-                    @if (Model.Items.Any())
-                    {
-                        @foreach (var patient in Model.Items)
-                        {
-                            <tr>
-
-                                <td>
-                                    @patient.Id
-                                </td>
-
-                                <td>
-                                    <span class="mrn-badge">
-                                        @patient.MRN
-                                    </span>
-                                </td>
-
-                                <td class="fw-semibold">
-                                    @patient.Name
-                                </td>
-
-                                <td>
-                                    <span class="gender-badge">
-                                        @patient.Gender
-                                    </span>
-                                </td>
-
-                                <td>
-                                    @patient.DateOfBirth.ToString(
-                                        "dd/MM/yyyy",
-                                        CultureInfo.InvariantCulture)
-                                </td>
-
-                                <td>
-                                    @patient.Phone
-                                </td>
-
-                                <td>
-                                    @patient.BloodType
-                                </td>
-
-                                <td>
-                                    @patient.Address
-                                </td>
-
-                                <td>
-
-                                    <div class="d-flex flex-wrap gap-2">
-
-                                        <!-- Patient History -->
-
-                                        <a asp-area="Patients"
-                                           asp-controller="Patients"
-                                           asp-action="History"
-                                           asp-route-id="@patient.Id"
-                                           class="btn btn-sm btn-outline-info">
-                                            History
-                                        </a>
-
-                                        <!-- Edit Patient -->
-
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-primary"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#editPatientModal"
-                                                data-id="@patient.Id"
-                                                data-mrn="@patient.MRN"
-                                                data-name="@patient.Name"
-                                                data-gender="@patient.Gender"
-                                                data-dob="@patient.DateOfBirth.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
-                                                data-phone="@patient.Phone"
-                                                data-bloodtype="@patient.BloodType"
-                                                data-address="@patient.Address">
-                                            Edit
-                                        </button>
-
-                                        <!-- Delete Patient -->
-
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-danger"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#deletePatientModal"
-                                                data-id="@patient.Id"
-                                                data-name="@patient.Name">
-                                            Delete
-                                        </button>
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
-                        }
-                    }
-                    else
+                    @foreach (var patient in Model.Items)
                     {
                         <tr>
 
-                            <td colspan="9"
-                                class="text-center text-muted py-5">
+                            <td class="management-record-id">
+                                #@patient.Id
+                            </td>
 
-                                @if (hasSearch)
+                            <td>
+
+                                <span class="management-mrn-badge">
+                                    @patient.MRN
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <div class="management-entity">
+
+                                    <div class="management-entity-icon">
+
+                                        <svg viewBox="0 0 24 24">
+
+                                            <circle cx="12" cy="8" r="4" />
+
+                                            <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+
+                                        </svg>
+
+                                    </div>
+
+                                    <div class="management-entity-name">
+                                        @patient.Name
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="management-neutral-badge">
+                                    @patient.Gender
+                                </span>
+
+                            </td>
+
+                            <td class="text-nowrap">
+
+                                @patient.DateOfBirth.ToString(
+                                    "dd MMM yyyy",
+                                    CultureInfo.InvariantCulture)
+
+                            </td>
+
+                            <td class="text-nowrap">
+
+                                @(string.IsNullOrWhiteSpace(patient.Phone)
+                                    ? "—"
+                                    : patient.Phone)
+
+                            </td>
+
+                            <td>
+
+                                @if (!string.IsNullOrWhiteSpace(patient.BloodType))
                                 {
-                                    <h6 class="mb-2">
-                                        No matching patients found.
-                                    </h6>
+                                    <span class="management-blood-badge">
 
-                                    <p class="mb-3">
-                                        Try another patient name or medical record number.
-                                    </p>
+                                        @patient.BloodType
 
-                                    <a asp-area="Patients"
-                                       asp-controller="Patients"
-                                       asp-action="Index"
-                                       asp-route-search=""
-                                       asp-route-page="1"
-                                       class="btn btn-sm btn-outline-secondary">
-                                        Clear Search
-                                    </a>
+                                    </span>
                                 }
                                 else
                                 {
-                                    <h6 class="mb-2">
-                                        No patients found.
-                                    </h6>
-
-                                    <p class="mb-0">
-                                        Click Add Patient to get started.
-                                    </p>
+                                    <span class="text-muted">—</span>
                                 }
+
+                            </td>
+
+                            <td>
+
+                                @(string.IsNullOrWhiteSpace(patient.Address)
+                                    ? "—"
+                                    : patient.Address)
+
+                            </td>
+
+                            <td>
+
+                                <div class="table-actions">
+
+                                    <!-- Patient History -->
+
+                                    <a asp-area="Patients"
+                                       asp-controller="Patients"
+                                       asp-action="History"
+                                       asp-route-id="@patient.Id"
+                                       class="btn btn-sm btn-outline-secondary management-button">
+
+                                        <svg viewBox="0 0 24 24">
+
+                                            <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" />
+
+                                            <path d="M12 7v5l3 2" />
+
+                                        </svg>
+
+                                        History
+
+                                    </a>
+
+
+                                    <!-- Edit Patient -->
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-primary management-button"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editPatientModal"
+                                            data-id="@patient.Id"
+                                            data-mrn="@patient.MRN"
+                                            data-name="@patient.Name"
+                                            data-gender="@patient.Gender"
+                                            data-dob="@patient.DateOfBirth.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                                            data-phone="@patient.Phone"
+                                            data-bloodtype="@patient.BloodType"
+                                            data-address="@patient.Address">
+
+                                        <svg viewBox="0 0 24 24">
+
+                                            <path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z" />
+
+                                        </svg>
+
+                                        Edit
+
+                                    </button>
+
+
+                                    <!-- Delete Patient -->
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger management-button"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deletePatientModal"
+                                            data-id="@patient.Id"
+                                            data-name="@patient.Name">
+
+                                        <svg viewBox="0 0 24 24">
+
+                                            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+
+                                        </svg>
+
+                                        Delete
+
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+
+                            <td colspan="9">
+
+                                <div class="empty-state py-5">
+
+                                    <div class="management-stat-icon mx-auto mb-3">
+
+                                        <svg viewBox="0 0 24 24">
+
+                                            <circle cx="12" cy="8" r="4" />
+
+                                            <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+
+                                        </svg>
+
+                                    </div>
+
+                                    @if (hasSearch)
+                                    {
+                                        <h6>No matching patients found</h6>
+
+                                        <p>
+                                            Try another patient name or medical record number.
+                                        </p>
+
+                                        <a asp-area="Patients"
+                                           asp-controller="Patients"
+                                           asp-action="Index"
+                                           asp-route-search=""
+                                           asp-route-page="1"
+                                           class="btn btn-sm btn-outline-secondary">
+
+                                            Clear Search
+
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <h6>No patients found</h6>
+
+                                        <p>
+                                            Add a new patient or reload the page.
+                                        </p>
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#addPatientModal">
+
+                                            Add Patient
+
+                                        </button>
+
+                                        <a asp-area="Patients"
+                                           asp-controller="Patients"
+                                           asp-action="Index"
+                                           class="btn btn-sm btn-outline-secondary">
+
+                                            Reload
+
+                                        </a>
+                                    }
+
+                                </div>
 
                             </td>
 
@@ -555,13 +535,15 @@
 
         </div>
 
+
         <!-- Pagination Footer -->
 
-        <div class="pagination-footer">
+        <div class="card-footer">
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-                <div class="pagination-info">
+                <div class="management-table-footer">
+
                     Showing
                     <strong>@firstItem</strong>
                     to
@@ -569,15 +551,16 @@
                     of
                     <strong>@Model.TotalCount</strong>
                     patients
+
                 </div>
 
                 @if (Model.TotalPages > 0)
                 {
                     <nav aria-label="Patients pagination">
 
-                        <ul class="pagination">
+                        <ul class="pagination mb-0 flex-wrap gap-1">
 
-                            <!-- Previous Page -->
+                            <!-- Previous -->
                             @if (Model.HasPreviousPage)
                             {
                                 <li class="page-item">
@@ -588,7 +571,9 @@
                                        asp-action="Index"
                                        asp-route-search="@Model.Search"
                                        asp-route-page="@(Model.Page - 1)">
+
                                         Previous
+
                                     </a>
 
                                 </li>
@@ -596,11 +581,14 @@
                             else
                             {
                                 <li class="page-item disabled">
+
                                     <span class="page-link">
                                         Previous
                                     </span>
+
                                 </li>
                             }
+
 
                             <!-- First Page -->
                             @if (startPage > 1)
@@ -613,7 +601,9 @@
                                        asp-action="Index"
                                        asp-route-search="@Model.Search"
                                        asp-route-page="1">
+
                                         1
+
                                     </a>
 
                                 </li>
@@ -621,12 +611,13 @@
                                 @if (startPage > 2)
                                 {
                                     <li class="page-item disabled">
-                                        <span class="page-link">
-                                            ...
-                                        </span>
+
+                                        <span class="page-link">...</span>
+
                                     </li>
                                 }
                             }
+
 
                             <!-- Page Numbers -->
                             @for (int i = startPage; i <= endPage; i++)
@@ -652,12 +643,15 @@
                                            asp-action="Index"
                                            asp-route-search="@Model.Search"
                                            asp-route-page="@i">
+
                                             @i
+
                                         </a>
 
                                     </li>
                                 }
                             }
+
 
                             <!-- Last Page -->
                             @if (endPage < Model.TotalPages)
@@ -665,9 +659,9 @@
                                 @if (endPage < Model.TotalPages - 1)
                                 {
                                     <li class="page-item disabled">
-                                        <span class="page-link">
-                                            ...
-                                        </span>
+
+                                        <span class="page-link">...</span>
+
                                     </li>
                                 }
 
@@ -679,13 +673,16 @@
                                        asp-action="Index"
                                        asp-route-search="@Model.Search"
                                        asp-route-page="@Model.TotalPages">
+
                                         @Model.TotalPages
+
                                     </a>
 
                                 </li>
                             }
 
-                            <!-- Next Page -->
+
+                            <!-- Next -->
                             @if (Model.HasNextPage)
                             {
                                 <li class="page-item">
@@ -696,7 +693,9 @@
                                        asp-action="Index"
                                        asp-route-search="@Model.Search"
                                        asp-route-page="@(Model.Page + 1)">
+
                                         Next
+
                                     </a>
 
                                 </li>
@@ -704,9 +703,11 @@
                             else
                             {
                                 <li class="page-item disabled">
+
                                     <span class="page-link">
                                         Next
                                     </span>
+
                                 </li>
                             }
 
@@ -724,441 +725,313 @@
 </div>
 
 
-<!-- ADD PATIENT MODAL -->
+<!-- ADD AND EDIT PATIENT MODALS -->
+@foreach (var mode in new[] { "add", "edit" })
+{
+    var isEdit = mode == "edit";
+    var prefix = mode + "Patient";
+    var modalId = prefix + "Modal";
+    var titleId = prefix + "Title";
+    var actionName = isEdit ? "Edit" : "Create";
 
-<div class="modal fade"
-     id="addPatientModal"
-     tabindex="-1"
-     aria-hidden="true">
+    <div class="modal fade management-modal"
+         id="@modalId"
+         tabindex="-1"
+         aria-labelledby="@titleId"
+         aria-hidden="true">
 
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
 
-        <div class="modal-content">
+            <div class="modal-content">
 
-            <form asp-area="Patients"
-                  asp-controller="Patients"
-                  asp-action="Create"
-                  method="post">
+                <form asp-area="Patients"
+                      asp-controller="Patients"
+                      asp-action="@actionName"
+                      asp-antiforgery="false"
+                      method="post">
 
-                @Html.AntiForgeryToken()
+                    @Html.AntiForgeryToken()
 
-                <div class="modal-header">
+                    @if (isEdit)
+                    {
+                        <input type="hidden"
+                               name="Id"
+                               id="editPatientId" />
 
-                    <h5 class="modal-title">
-                        Add New Patient
-                    </h5>
+                        <input type="hidden"
+                               name="search"
+                               value="@Model.Search" />
 
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Close">
-                    </button>
+                        <input type="hidden"
+                               name="page"
+                               value="@Model.Page" />
+                    }
 
-                </div>
+                    <div class="modal-header">
 
-                <div class="modal-body">
+                        <div>
 
-                    <div class="row">
+                            <h5 class="modal-title"
+                                id="@titleId">
 
-                        <!-- Medical Record Number -->
+                                @(isEdit
+                                    ? "Edit Patient"
+                                    : "Add New Patient")
 
-                        <div class="col-md-6 mb-3">
+                            </h5>
 
-                            <label for="addPatientMRN"
-                                   class="form-label">
-                                Medical Record Number (MRN)
-                                <span class="text-danger">*</span>
-                            </label>
+                            <p class="management-modal-subtitle">
 
-                            <input name="MRN"
-                                   id="addPatientMRN"
-                                   type="text"
-                                   maxlength="30"
-                                   class="form-control"
-                                   placeholder="Enter medical record number"
-                                   required />
+                                @(isEdit
+                                    ? "Update the patient's medical information."
+                                    : "Enter the information for a new patient record.")
 
-                            <div class="form-text">
-                                Enter a unique medical record number.
+                            </p>
+
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+
+                    <div class="modal-body">
+
+                        <div class="row">
+
+                            <!-- MRN -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="@(prefix + "MRN")"
+                                       class="form-label">
+
+                                    Medical Record Number (MRN)
+
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <input name="MRN"
+                                       id="@(prefix + "MRN")"
+                                       type="text"
+                                       maxlength="30"
+                                       class="form-control"
+                                       placeholder="Enter medical record number"
+                                       required />
+
+                                <div class="form-text">
+
+                                    Medical record number must be unique.
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Patient Name -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="@(prefix + "Name")"
+                                       class="form-label">
+
+                                    Patient Name
+
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <input name="Name"
+                                       id="@(prefix + "Name")"
+                                       type="text"
+                                       maxlength="100"
+                                       class="form-control"
+                                       placeholder="Enter full name"
+                                       required />
+
+                            </div>
+
+
+                            <!-- Gender -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="@(prefix + "Gender")"
+                                       class="form-label">
+
+                                    Gender
+
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <select name="Gender"
+                                        id="@(prefix + "Gender")"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">Select Gender</option>
+
+                                    <option value="Male">Male</option>
+
+                                    <option value="Female">Female</option>
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- Date of Birth -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="@(prefix + "Dob")"
+                                       class="form-label">
+
+                                    Date of Birth
+
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <input name="DateOfBirth"
+                                       id="@(prefix + "Dob")"
+                                       type="date"
+                                       max="@today"
+                                       class="form-control"
+                                       required />
+
+                            </div>
+
+
+                            <!-- Phone -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="@(prefix + "Phone")"
+                                       class="form-label">
+
+                                    Phone
+
+                                </label>
+
+                                <input name="Phone"
+                                       id="@(prefix + "Phone")"
+                                       type="tel"
+                                       maxlength="20"
+                                       class="form-control"
+                                       placeholder="Enter phone number" />
+
+                            </div>
+
+
+                            <!-- Blood Type -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="@(prefix + "BloodType")"
+                                       class="form-label">
+
+                                    Blood Type
+
+                                </label>
+
+                                <select name="BloodType"
+                                        id="@(prefix + "BloodType")"
+                                        class="form-select">
+
+                                    <option value="">Select Blood Type</option>
+
+                                    @foreach (var bloodType in bloodTypes)
+                                    {
+                                        <option value="@bloodType">
+                                            @bloodType
+                                        </option>
+                                    }
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- Address -->
+
+                            <div class="col-12 mb-3">
+
+                                <label for="@(prefix + "Address")"
+                                       class="form-label">
+
+                                    Address
+
+                                </label>
+
+                                <input name="Address"
+                                       id="@(prefix + "Address")"
+                                       maxlength="200"
+                                       class="form-control"
+                                       placeholder="Enter address" />
+
                             </div>
 
                         </div>
 
-                        <!-- Patient Name -->
+                        <div class="form-text">
 
-                        <div class="col-md-6 mb-3">
-
-                            <label for="addPatientName"
-                                   class="form-label">
-                                Patient Name
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input name="Name"
-                                   id="addPatientName"
-                                   class="form-control"
-                                   maxlength="100"
-                                   placeholder="Enter patient name"
-                                   required />
-
-                        </div>
-
-                        <!-- Gender -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label for="addPatientGender"
-                                   class="form-label">
-                                Gender
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <select name="Gender"
-                                    id="addPatientGender"
-                                    class="form-select"
-                                    required>
-
-                                <option value="">Select Gender</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-
-                            </select>
-
-                        </div>
-
-                        <!-- Date of Birth -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label for="addPatientDob"
-                                   class="form-label">
-                                Date of Birth
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input name="DateOfBirth"
-                                   id="addPatientDob"
-                                   type="date"
-                                   max="@today"
-                                   class="form-control"
-                                   required />
-
-                        </div>
-
-                        <!-- Phone -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label for="addPatientPhone"
-                                   class="form-label">
-                                Phone
-                            </label>
-
-                            <input name="Phone"
-                                   id="addPatientPhone"
-                                   type="tel"
-                                   maxlength="20"
-                                   class="form-control"
-                                   placeholder="Enter phone number" />
-
-                        </div>
-
-                        <!-- Blood Type -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label for="addPatientBloodType"
-                                   class="form-label">
-                                Blood Type
-                            </label>
-
-                            <select name="BloodType"
-                                    id="addPatientBloodType"
-                                    class="form-select">
-
-                                <option value="">Select Blood Type</option>
-                                <option value="A+">A+</option>
-                                <option value="A-">A-</option>
-                                <option value="B+">B+</option>
-                                <option value="B-">B-</option>
-                                <option value="AB+">AB+</option>
-                                <option value="AB-">AB-</option>
-                                <option value="O+">O+</option>
-                                <option value="O-">O-</option>
-
-                            </select>
-
-                        </div>
-
-                        <!-- Address -->
-
-                        <div class="col-12 mb-3">
-
-                            <label for="addPatientAddress"
-                                   class="form-label">
-                                Address
-                            </label>
-
-                            <input name="Address"
-                                   id="addPatientAddress"
-                                   maxlength="200"
-                                   class="form-control"
-                                   placeholder="Enter address" />
+                            Fields marked with
+                            <span class="text-danger">*</span>
+                            are required.
 
                         </div>
 
                     </div>
 
-                </div>
 
-                <div class="modal-footer">
+                    <div class="modal-footer">
 
-                    <button type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal">
-                        Cancel
-                    </button>
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">
 
-                    <button type="submit"
-                            class="btn patient-save-btn">
-                        Save Patient
-                    </button>
+                            Cancel
 
-                </div>
+                        </button>
 
-            </form>
+                        <button type="submit"
+                                class="btn btn-primary management-button">
 
-        </div>
+                            <svg viewBox="0 0 24 24">
+                                <path d="m5 12 4 4L19 6" />
+                            </svg>
 
-    </div>
+                            @(isEdit
+                                ? "Save Changes"
+                                : "Save Patient")
 
-</div>
-
-
-<!-- EDIT PATIENT MODAL -->
-
-<div class="modal fade"
-     id="editPatientModal"
-     tabindex="-1"
-     aria-hidden="true">
-
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-
-        <div class="modal-content">
-
-            <form asp-area="Patients"
-                  asp-controller="Patients"
-                  asp-action="Edit"
-                  method="post">
-
-                @Html.AntiForgeryToken()
-
-                <input type="hidden"
-                       name="Id"
-                       id="editPatientId" />
-
-                <input type="hidden"
-                       name="search"
-                       value="@Model.Search" />
-
-                <input type="hidden"
-                       name="page"
-                       value="@Model.Page" />
-
-                <div class="modal-header">
-
-                    <h5 class="modal-title">
-                        Edit Patient
-                    </h5>
-
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Close">
-                    </button>
-
-                </div>
-
-                <div class="modal-body">
-
-                    <div class="row">
-
-                        <!-- Medical Record Number -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label for="editPatientMRN"
-                                   class="form-label">
-                                Medical Record Number (MRN)
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input name="MRN"
-                                   id="editPatientMRN"
-                                   type="text"
-                                   maxlength="30"
-                                   class="form-control"
-                                   required />
-
-                            <div class="form-text">
-                                Medical record number must be unique.
-                            </div>
-
-                        </div>
-
-                        <!-- Patient Name -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label for="editPatientName"
-                                   class="form-label">
-                                Patient Name
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input name="Name"
-                                   id="editPatientName"
-                                   maxlength="100"
-                                   class="form-control"
-                                   required />
-
-                        </div>
-
-                        <!-- Gender -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label for="editPatientGender"
-                                   class="form-label">
-                                Gender
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <select name="Gender"
-                                    id="editPatientGender"
-                                    class="form-select"
-                                    required>
-
-                                <option value="">Select Gender</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-
-                            </select>
-
-                        </div>
-
-                        <!-- Date of Birth -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label for="editPatientDob"
-                                   class="form-label">
-                                Date of Birth
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input name="DateOfBirth"
-                                   id="editPatientDob"
-                                   type="date"
-                                   max="@today"
-                                   class="form-control"
-                                   required />
-
-                        </div>
-
-                        <!-- Phone -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label for="editPatientPhone"
-                                   class="form-label">
-                                Phone
-                            </label>
-
-                            <input name="Phone"
-                                   id="editPatientPhone"
-                                   type="tel"
-                                   maxlength="20"
-                                   class="form-control" />
-
-                        </div>
-
-                        <!-- Blood Type -->
-
-                        <div class="col-md-6 mb-3">
-
-                            <label for="editPatientBloodType"
-                                   class="form-label">
-                                Blood Type
-                            </label>
-
-                            <select name="BloodType"
-                                    id="editPatientBloodType"
-                                    class="form-select">
-
-                                <option value="">Select Blood Type</option>
-                                <option value="A+">A+</option>
-                                <option value="A-">A-</option>
-                                <option value="B+">B+</option>
-                                <option value="B-">B-</option>
-                                <option value="AB+">AB+</option>
-                                <option value="AB-">AB-</option>
-                                <option value="O+">O+</option>
-                                <option value="O-">O-</option>
-
-                            </select>
-
-                        </div>
-
-                        <!-- Address -->
-
-                        <div class="col-12 mb-3">
-
-                            <label for="editPatientAddress"
-                                   class="form-label">
-                                Address
-                            </label>
-
-                            <input name="Address"
-                                   id="editPatientAddress"
-                                   maxlength="200"
-                                   class="form-control" />
-
-                        </div>
+                        </button>
 
                     </div>
 
-                </div>
+                </form>
 
-                <div class="modal-footer">
-
-                    <button type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal">
-                        Cancel
-                    </button>
-
-                    <button type="submit"
-                            class="btn patient-save-btn">
-                        Save Changes
-                    </button>
-
-                </div>
-
-            </form>
+            </div>
 
         </div>
 
     </div>
-
-</div>
+}
 
 
 <!-- DELETE PATIENT MODAL -->
 
-<div class="modal fade"
+<div class="modal fade management-modal"
      id="deletePatientModal"
      tabindex="-1"
+     aria-labelledby="deletePatientTitle"
      aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered">
@@ -1168,6 +1041,7 @@
             <form asp-area="Patients"
                   asp-controller="Patients"
                   asp-action="Delete"
+                  asp-antiforgery="false"
                   method="post">
 
                 @Html.AntiForgeryToken()
@@ -1186,9 +1060,22 @@
 
                 <div class="modal-header">
 
-                    <h5 class="modal-title">
-                        Delete Patient
-                    </h5>
+                    <div>
+
+                        <h5 class="modal-title"
+                            id="deletePatientTitle">
+
+                            Delete Patient
+
+                        </h5>
+
+                        <p class="management-modal-subtitle">
+
+                            Confirm patient removal.
+
+                        </p>
+
+                    </div>
 
                     <button type="button"
                             class="btn-close"
@@ -1198,31 +1085,73 @@
 
                 </div>
 
+
                 <div class="modal-body">
 
-                    <p>
-                        Are you sure you want to delete
-                        <strong id="deletePatientName"></strong>?
+                    <div class="management-delete-icon">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+
+                        </svg>
+
+                    </div>
+
+                    <h6 class="management-delete-title">
+
+                        Are you sure?
+
+                    </h6>
+
+                    <p class="management-delete-description">
+
+                        You are about to delete the following patient record.
+
                     </p>
 
-                    <p class="text-danger mb-0">
-                        This action may permanently delete the patient
-                        from the database and cannot be undone.
-                    </p>
+                    <div class="management-delete-record">
+
+                        <div class="management-record-label">
+
+                            Patient Name
+
+                        </div>
+
+                        <strong id="deletePatientName"></strong>
+
+                    </div>
+
+                    <div class="alert alert-warning mt-3 mb-0">
+
+                        Patients with related appointments cannot be deleted.
+
+                    </div>
 
                 </div>
+
 
                 <div class="modal-footer">
 
                     <button type="button"
-                            class="btn btn-secondary"
+                            class="btn btn-outline-secondary"
                             data-bs-dismiss="modal">
+
                         Cancel
+
                     </button>
 
                     <button type="submit"
-                            class="btn btn-danger">
+                            class="btn btn-danger management-button">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+
+                        </svg>
+
                         Delete Patient
+
                     </button>
 
                 </div>
@@ -1236,99 +1165,104 @@
 </div>
 
 
-<!-- MODAL JAVASCRIPT -->
+@section Scripts {
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
+    <script>
 
-        const editModal =
-            document.getElementById("editPatientModal");
+        document.addEventListener("DOMContentLoaded", function () {
 
-        if (editModal) {
+            const editModal =
+                document.getElementById("editPatientModal");
 
-            editModal.addEventListener("show.bs.modal", function (event) {
+            if (editModal) {
 
-                const button = event.relatedTarget;
+                editModal.addEventListener("show.bs.modal", function (event) {
 
-                if (!button) {
-                    return;
-                }
+                    const button = event.relatedTarget;
 
-                document.getElementById("editPatientId").value =
-                    button.getAttribute("data-id");
+                    if (!button) {
+                        return;
+                    }
 
-                document.getElementById("editPatientMRN").value =
-                    button.getAttribute("data-mrn");
+                    document.getElementById("editPatientId").value =
+                        button.getAttribute("data-id");
 
-                document.getElementById("editPatientName").value =
-                    button.getAttribute("data-name");
+                    document.getElementById("editPatientMRN").value =
+                        button.getAttribute("data-mrn") || "";
 
-                document.getElementById("editPatientGender").value =
-                    button.getAttribute("data-gender");
+                    document.getElementById("editPatientName").value =
+                        button.getAttribute("data-name") || "";
 
-                document.getElementById("editPatientDob").value =
-                    button.getAttribute("data-dob");
+                    document.getElementById("editPatientGender").value =
+                        button.getAttribute("data-gender") || "";
 
-                document.getElementById("editPatientPhone").value =
-                    button.getAttribute("data-phone");
+                    document.getElementById("editPatientDob").value =
+                        button.getAttribute("data-dob") || "";
 
-                document.getElementById("editPatientBloodType").value =
-                    button.getAttribute("data-bloodtype");
+                    document.getElementById("editPatientPhone").value =
+                        button.getAttribute("data-phone") || "";
 
-                document.getElementById("editPatientAddress").value =
-                    button.getAttribute("data-address");
+                    document.getElementById("editPatientBloodType").value =
+                        button.getAttribute("data-bloodtype") || "";
 
-                const modalBody =
-                    editModal.querySelector(".modal-body");
+                    document.getElementById("editPatientAddress").value =
+                        button.getAttribute("data-address") || "";
 
-                if (modalBody) {
-                    modalBody.scrollTop = 0;
+                });
+
+            }
+
+
+            // Reset modal scroll position
+
+            ["addPatientModal", "editPatientModal"].forEach(function (id) {
+
+                const modal = document.getElementById(id);
+
+                if (modal) {
+
+                    modal.addEventListener("shown.bs.modal", function () {
+
+                        const modalBody =
+                            modal.querySelector(".modal-body");
+
+                        if (modalBody) {
+                            modalBody.scrollTop = 0;
+                        }
+
+                    });
+
                 }
 
             });
 
-        }
 
-        const addModal =
-            document.getElementById("addPatientModal");
+            // Delete confirmation
 
-        if (addModal) {
+            const deleteModal =
+                document.getElementById("deletePatientModal");
 
-            addModal.addEventListener("shown.bs.modal", function () {
+            if (deleteModal) {
 
-                const modalBody =
-                    addModal.querySelector(".modal-body");
+                deleteModal.addEventListener("show.bs.modal", function (event) {
 
-                if (modalBody) {
-                    modalBody.scrollTop = 0;
-                }
+                    const button = event.relatedTarget;
 
-            });
+                    if (!button) {
+                        return;
+                    }
 
-        }
+                    document.getElementById("deletePatientId").value =
+                        button.getAttribute("data-id");
 
-        const deleteModal =
-            document.getElementById("deletePatientModal");
+                    document.getElementById("deletePatientName").textContent =
+                        button.getAttribute("data-name") || "";
 
-        if (deleteModal) {
+                });
 
-            deleteModal.addEventListener("show.bs.modal", function (event) {
+            }
 
-                const button = event.relatedTarget;
+        });
 
-                if (!button) {
-                    return;
-                }
-
-                document.getElementById("deletePatientId").value =
-                    button.getAttribute("data-id");
-
-                document.getElementById("deletePatientName").textContent =
-                    button.getAttribute("data-name");
-
-            });
-
-        }
-
-    });
-</script>
+    </script>
+}
