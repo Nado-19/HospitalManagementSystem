@@ -18,360 +18,770 @@
     var today = DateTime.Today.ToString(
         "yyyy-MM-dd",
         CultureInfo.InvariantCulture);
+
+    var canBook = patients.Any() && doctors.Any();
+
+    var statistics = new[]
+    {
+        new
+        {
+            Label = "Total Appointments",
+            Count = Model.Count,
+            CssClass = "appointment-stat-total"
+        },
+        new
+        {
+            Label = "Booked",
+            Count = Model.Count(a =>
+                a.Status == "Booked" ||
+                a.Status == "Scheduled"),
+            CssClass = "appointment-stat-booked"
+        },
+        new
+        {
+            Label = "Checked In",
+            Count = Model.Count(a => a.Status == "CheckedIn"),
+            CssClass = "appointment-stat-checkedin"
+        },
+        new
+        {
+            Label = "Completed",
+            Count = Model.Count(a => a.Status == "Completed"),
+            CssClass = "appointment-stat-completed"
+        },
+        new
+        {
+            Label = "Cancelled",
+            Count = Model.Count(a => a.Status == "Cancelled"),
+            CssClass = "appointment-stat-cancelled"
+        },
+        new
+        {
+            Label = "No Show",
+            Count = Model.Count(a => a.Status == "NoShow"),
+            CssClass = "appointment-stat-noshow"
+        }
+    };
 }
 
-<div class="container-fluid py-4">
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/management.css"
+          asp-append-version="true" />
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <link rel="stylesheet"
+          href="~/css/appointments.css"
+          asp-append-version="true" />
+}
+
+<div class="management-page appointments-page">
+
+    <!-- Page Header -->
+
+    <div class="page-header">
         <div>
-            <h2 class="fw-bold mb-1">Appointments</h2>
-            <p class="text-muted mb-0">
+            <h1 class="page-title">
+                Appointments Management
+            </h1>
+
+            <p class="page-subtitle">
                 Manage patient appointments and doctor schedules.
             </p>
         </div>
 
         <button type="button"
-                class="btn btn-primary"
+                class="btn btn-primary management-button"
                 data-bs-toggle="modal"
                 data-bs-target="#addAppointmentModal">
-            + Add Appointment
+
+            <svg viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+
+            Add Appointment
         </button>
     </div>
 
+
+    <!-- Success Message -->
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show">
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
             @TempData["Success"]
+
             <button type="button"
                     class="btn-close"
-                    data-bs-dismiss="alert"></button>
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
         </div>
     }
 
+
+    <!-- Error Message -->
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show">
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
             @TempData["Error"]
+
             <button type="button"
                     class="btn-close"
-                    data-bs-dismiss="alert"></button>
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
         </div>
     }
 
-    <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4">
 
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-semibold mb-0">
-                    Appointments List
-                </h5>
+    <!-- Appointment Statistics -->
 
-                <span class="badge bg-primary">
-                    Total: @Model.Count
-                </span>
+    <div class="row g-3 mb-4">
+
+        @foreach (var statistic in statistics)
+        {
+            <div class="col-xl-2 col-md-4 col-6">
+
+                <div class="card appointment-stat-card @statistic.CssClass h-100">
+
+                    <div class="card-body">
+
+                        <div class="appointment-stat-label">
+                            @statistic.Label
+                        </div>
+
+                        <div class="appointment-stat-number">
+                            @statistic.Count
+                        </div>
+
+                    </div>
+                </div>
             </div>
+        }
 
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
+    </div>
 
-                    <thead class="table-light">
-                        <tr>
-                            <th>ID</th>
-                            <th>Patient</th>
-                            <th>Doctor</th>
-                            <th>Date</th>
-                            <th>Time</th>
-                            <th>Status</th>
-                            <th>Notes</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
 
-                    <tbody>
+    <!-- Clinic Working Hours -->
 
-                        @if (Model.Count == 0)
-                        {
-                            <tr>
-                                <td colspan="8"
-                                    class="text-center text-muted py-5">
-                                    No appointments found.
-                                </td>
-                            </tr>
-                        }
-                        else
-                        {
-                            @foreach (var appointment in Model)
-                            {
-                                var currentStatus =
-                                    appointment.Status == "Scheduled"
-                                        ? "Booked"
-                                        : appointment.Status;
+    <div class="card appointment-hours-card mb-4">
 
-                                <tr>
-                                    <td>@appointment.Id</td>
+        <div class="card-body">
 
-                                    <td>
-                                        @(appointment.Patient?.Name
-                                            ?? "Unknown Patient")
-                                    </td>
+            <div class="d-flex align-items-center flex-wrap gap-3">
 
-                                    <td>
-                                        @(appointment.Doctor?.Name
-                                            ?? "Unknown Doctor")
-                                    </td>
+                <div class="management-stat-icon">
 
-                                    <td>
-                                        @appointment.AppointmentDate.ToString(
-                                            "dd/MM/yyyy",
-                                            CultureInfo.InvariantCulture)
-                                    </td>
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
 
-                                    <td>
-                                        @appointment.AppointmentDate.ToString(
-                                            "hh:mm tt",
-                                            CultureInfo.InvariantCulture)
-                                    </td>
+                </div>
 
-                                    <td>
-                                        @switch (currentStatus)
-                                        {
-                                            case "Booked":
-                                                <span class="badge bg-primary">
-                                                    Booked
-                                                </span>
-                                                break;
+                <div class="flex-grow-1">
 
-                                            case "CheckedIn":
-                                                <span class="badge bg-warning text-dark">
-                                                    Checked In
-                                                </span>
-                                                break;
+                    <h2 class="management-section-title">
+                        Clinic Working Hours
+                    </h2>
 
-                                            case "Completed":
-                                                <span class="badge bg-success">
-                                                    Completed
-                                                </span>
-                                                break;
+                    <p class="management-section-subtitle">
+                        Sunday to Thursday
+                        &bull; 08:00 AM - 03:00 PM
+                        &bull; 30-minute appointments
+                    </p>
 
-                                            case "Cancelled":
-                                                <span class="badge bg-danger">
-                                                    Cancelled
-                                                </span>
-                                                break;
-
-                                            case "NoShow":
-                                                <span class="badge bg-secondary">
-                                                    No Show
-                                                </span>
-                                                break;
-
-                                            default:
-                                                <span class="badge bg-secondary">
-                                                    @currentStatus
-                                                </span>
-                                                break;
-                                        }
-                                    </td>
-
-                                    <td>
-                                        @(string.IsNullOrWhiteSpace(
-                                            appointment.Notes)
-                                            ? "-"
-                                            : appointment.Notes)
-                                    </td>
-
-                                    <td class="text-end">
-
-                                        <div class="d-flex gap-1 justify-content-end flex-wrap">
-
-                                            @if (currentStatus == "Booked")
-                                            {
-                                                <button type="button"
-                                                        class="btn btn-sm btn-outline-primary edit-appointment-btn"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#editAppointmentModal"
-                                                        data-id="@appointment.Id"
-                                                        data-patient="@appointment.PatientId"
-                                                        data-doctor="@appointment.DoctorId"
-                                                        data-date="@appointment.AppointmentDate.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)"
-                                                        data-status="@currentStatus"
-                                                        data-notes="@appointment.Notes">
-                                                    Edit
-                                                </button>
-                                            }
-
-                                            @if (currentStatus == "Booked" ||
-                                                 currentStatus == "CheckedIn")
-                                            {
-                                                <button type="button"
-                                                        class="btn btn-sm btn-outline-success status-appointment-btn"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#statusAppointmentModal"
-                                                        data-id="@appointment.Id"
-                                                        data-status="@currentStatus">
-                                                    Change Status
-                                                </button>
-                                            }
-
-                                            <button type="button"
-                                                    class="btn btn-sm btn-outline-danger delete-appointment-btn"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#deleteAppointmentModal"
-                                                    data-id="@appointment.Id">
-                                                Delete
-                                            </button>
-
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
-                        }
-
-                    </tbody>
-                </table>
+                </div>
             </div>
         </div>
     </div>
+
+
+    <!-- Appointments Table -->
+
+    <div class="card">
+
+        <div class="card-header management-section-header">
+
+            <div>
+                <h2 class="management-section-title">
+                    Appointments Directory
+                </h2>
+
+                <p class="management-section-subtitle">
+                    View and manage scheduled patient appointments.
+                </p>
+            </div>
+
+            <span class="management-record-count">
+                @Model.Count Records
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var appointment in Model)
+                    {
+                        var currentStatus =
+                            appointment.Status == "Scheduled"
+                                ? "Booked"
+                                : appointment.Status;
+
+                        var statusClass = currentStatus switch
+                        {
+                            "Booked" => "status-booked",
+                            "CheckedIn" => "status-checkedin",
+                            "Completed" => "status-completed",
+                            "Cancelled" => "status-cancelled",
+                            "NoShow" => "status-noshow",
+                            _ => "management-neutral-badge"
+                        };
+
+                        var statusText = currentStatus switch
+                        {
+                            "CheckedIn" => "Checked In",
+                            "NoShow" => "No Show",
+                            _ => currentStatus
+                        };
+
+                        <tr>
+
+                            <!-- Appointment ID -->
+
+                            <td class="management-record-id">
+                                #@appointment.Id
+                            </td>
+
+
+                            <!-- Patient -->
+
+                            <td>
+                                <div class="management-entity">
+
+                                    <div class="management-entity-icon">
+
+                                        <svg viewBox="0 0 24 24">
+                                            <circle cx="12" cy="8" r="4" />
+                                            <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+                                        </svg>
+
+                                    </div>
+
+                                    <div>
+                                        <div class="management-entity-name">
+
+                                            @(appointment.Patient?.Name
+                                                ?? "Unknown Patient")
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </td>
+
+
+                            <!-- Doctor -->
+
+                            <td>
+
+                                <div class="management-entity-name">
+
+                                    @(appointment.Doctor?.Name
+                                        ?? "Unknown Doctor")
+
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                    appointment.Doctor?.Specialization))
+                                {
+                                    <div class="management-entity-subtitle">
+                                        @appointment.Doctor?.Specialization
+                                    </div>
+                                }
+
+                            </td>
+
+
+                            <!-- Date -->
+
+                            <td class="text-nowrap">
+
+                                @appointment.AppointmentDate.ToString(
+                                    "dd MMM yyyy",
+                                    CultureInfo.InvariantCulture)
+
+                            </td>
+
+
+                            <!-- Time -->
+
+                            <td class="text-nowrap">
+
+                                @appointment.AppointmentDate.ToString(
+                                    "hh:mm tt",
+                                    CultureInfo.InvariantCulture)
+
+                            </td>
+
+
+                            <!-- Status -->
+
+                            <td>
+
+                                <span class="status-badge @statusClass">
+
+                                    <span class="management-status-dot"></span>
+
+                                    @statusText
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- Notes -->
+
+                            <td class="appointment-notes">
+                                @(string.IsNullOrWhiteSpace(appointment.Notes)
+                                    ? "—"
+                                    : appointment.Notes)
+                            </td>
+
+
+                            <!-- Actions -->
+
+                            <td>
+
+                                <div class="table-actions">
+
+                                    @if (currentStatus == "Booked")
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary management-button edit-appointment-btn"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editAppointmentModal"
+                                                data-id="@appointment.Id"
+                                                data-patient="@appointment.PatientId"
+                                                data-doctor="@appointment.DoctorId"
+                                                data-date="@appointment.AppointmentDate.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)"
+                                                data-status="@currentStatus"
+                                                data-notes="@appointment.Notes">
+
+                                            <svg viewBox="0 0 24 24">
+                                                <path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z" />
+                                            </svg>
+
+                                            Edit
+                                        </button>
+                                    }
+
+                                    @if (currentStatus == "Booked" ||
+                                         currentStatus == "CheckedIn")
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-success management-button status-appointment-btn"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#statusAppointmentModal"
+                                                data-id="@appointment.Id"
+                                                data-status="@currentStatus">
+
+                                            <svg viewBox="0 0 24 24">
+                                                <path d="m5 12 4 4L19 6" />
+                                            </svg>
+
+                                            Change Status
+                                        </button>
+                                    }
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger management-button delete-appointment-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteAppointmentModal"
+                                            data-id="@appointment.Id"
+                                            data-patient="@(appointment.Patient?.Name ?? "Unknown Patient")"
+                                            data-doctor="@(appointment.Doctor?.Name ?? "Unknown Doctor")"
+                                            data-date="@appointment.AppointmentDate.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture)">
+
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+                                        </svg>
+
+                                        Delete
+                                    </button>
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+
+
+                    <!-- Empty State -->
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8">
+
+                                <div class="empty-state py-5">
+
+                                    <div class="management-stat-icon mx-auto mb-3">
+
+                                        <svg viewBox="0 0 24 24">
+
+                                            <rect x="3" y="5"
+                                                  width="18"
+                                                  height="16"
+                                                  rx="2" />
+
+                                            <path d="M16 3v4M8 3v4M3 10h18M9 15h6" />
+
+                                        </svg>
+
+                                    </div>
+
+                                    <h6>No appointments found</h6>
+
+                                    <p>
+                                        Schedule a new appointment
+                                        or reload the page.
+                                    </p>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-primary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#addAppointmentModal">
+
+                                        Add Appointment
+                                    </button>
+
+                                    <a asp-area="Appointments"
+                                       asp-controller="Appointments"
+                                       asp-action="Index"
+                                       class="btn btn-sm btn-outline-secondary">
+
+                                        Reload
+                                    </a>
+
+                                </div>
+
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="card-footer">
+
+            <div class="management-table-footer">
+
+                Showing <strong>@Model.Count</strong>
+                appointment records.
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
-<!-- ADD APPOINTMENT MODAL -->
 
-<div class="modal fade"
+<!-- =========================================
+     ADD APPOINTMENT MODAL
+========================================== -->
+
+<div class="modal fade management-modal"
      id="addAppointmentModal"
      tabindex="-1"
+     aria-labelledby="addAppointmentTitle"
      aria-hidden="true">
 
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
         <div class="modal-content">
 
             <form asp-area="Appointments"
                   asp-controller="Appointments"
                   asp-action="Create"
+                  asp-antiforgery="false"
                   method="post"
                   id="addAppointmentForm">
 
                 @Html.AntiForgeryToken()
 
                 <div class="modal-header">
-                    <h5 class="modal-title">Add Appointment</h5>
+
+                    <div>
+
+                        <h5 class="modal-title"
+                            id="addAppointmentTitle">
+
+                            Add Appointment
+
+                        </h5>
+
+                        <p class="management-modal-subtitle">
+                            Schedule a new appointment for a patient.
+                        </p>
+
+                    </div>
 
                     <button type="button"
                             class="btn-close"
-                            data-bs-dismiss="modal"></button>
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
                 </div>
 
                 <div class="modal-body">
 
-                    <div class="mb-3">
-                        <label class="form-label">Patient</label>
+                    @if (!canBook)
+                    {
+                        <div class="alert alert-warning">
 
-                        <select name="PatientId"
-                                class="form-select"
-                                required>
+                            At least one patient and one doctor
+                            are required to schedule an appointment.
 
-                            <option value="">Select Patient</option>
+                            <div class="d-flex flex-wrap gap-2 mt-2">
 
-                            @foreach (var patient in patients)
-                            {
-                                <option value="@patient.Id">
-                                    @patient.Name
-                                </option>
-                            }
+                                @if (!patients.Any())
+                                {
+                                    <a asp-area="Patients"
+                                       asp-controller="Patients"
+                                       asp-action="Index"
+                                       class="btn btn-sm btn-outline-primary">
 
-                        </select>
-                    </div>
+                                        Manage Patients
+                                    </a>
+                                }
 
-                    <div class="mb-3">
-                        <label class="form-label">Doctor</label>
+                                @if (!doctors.Any())
+                                {
+                                    <a asp-area="Doctors"
+                                       asp-controller="Doctors"
+                                       asp-action="Index"
+                                       class="btn btn-sm btn-outline-primary">
 
-                        <select name="DoctorId"
-                                id="addDoctorId"
-                                class="form-select"
-                                required>
+                                        Manage Doctors
+                                    </a>
+                                }
 
-                            <option value="">Select Doctor</option>
-
-                            @foreach (var doctor in doctors)
-                            {
-                                <option value="@doctor.Id">
-                                    @doctor.Name - @doctor.Specialization
-                                </option>
-                            }
-
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">
-                            Appointment Date
-                        </label>
-
-                        <input type="date"
-                               id="addAppointmentDay"
-                               class="form-control"
-                               min="@today"
-                               value="@today"
-                               required />
-
-                        <div class="form-text">
-                            Sunday to Thursday only.
+                            </div>
                         </div>
-                    </div>
+                    }
 
-                    <div class="mb-3">
-                        <label class="form-label">
-                            Available Time
-                        </label>
+                    <div class="row">
 
-                        <select id="addAvailableTime"
-                                class="form-select"
-                                required
-                                disabled>
+                        <!-- Patient -->
 
-                            <option value="">
-                                Select doctor and date first
-                            </option>
+                        <div class="col-md-6 mb-3">
 
-                        </select>
+                            <label for="addAppointmentPatient"
+                                   class="form-label">
 
-                        <div class="form-text">
-                            08:00 AM - 03:00 PM.
-                            Each appointment lasts 30 minutes.
+                                Patient
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select name="PatientId"
+                                    id="addAppointmentPatient"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">Select Patient</option>
+
+                                @foreach (var patient in patients)
+                                {
+                                    <option value="@patient.Id">
+                                        @patient.Name - @patient.MRN
+                                    </option>
+                                }
+
+                            </select>
+
                         </div>
 
-                        <div id="slotsMessage"
-                             class="small mt-2 text-muted"
-                             aria-live="polite"></div>
-                    </div>
 
-                    <input type="hidden"
-                           name="AppointmentDate"
-                           id="addCombinedAppointmentDate" />
+                        <!-- Doctor -->
 
-                    <div class="mb-3">
-                        <label class="form-label">Status</label>
+                        <div class="col-md-6 mb-3">
 
-                        <input type="text"
-                               class="form-control"
-                               value="Booked"
-                               readonly />
+                            <label for="addDoctorId"
+                                   class="form-label">
+
+                                Doctor
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select name="DoctorId"
+                                    id="addDoctorId"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">Select Doctor</option>
+
+                                @foreach (var doctor in doctors)
+                                {
+                                    <option value="@doctor.Id">
+                                        @doctor.Name - @doctor.Specialization
+                                    </option>
+                                }
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Appointment Date -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="addAppointmentDay"
+                                   class="form-label">
+
+                                Appointment Date
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input type="date"
+                                   id="addAppointmentDay"
+                                   class="form-control"
+                                   min="@today"
+                                   value="@today"
+                                   required />
+
+                            <div class="form-text">
+                                Sunday to Thursday only.
+                            </div>
+
+                        </div>
+
+
+                        <!-- Available Time -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="addAvailableTime"
+                                   class="form-label">
+
+                                Available Time
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select id="addAvailableTime"
+                                    class="form-select"
+                                    required
+                                    disabled>
+
+                                <option value="">
+                                    Select doctor and date first
+                                </option>
+
+                            </select>
+
+                            <div class="form-text">
+                                08:00 AM - 03:00 PM.
+                                Each appointment lasts 30 minutes.
+                            </div>
+
+                            <div id="slotsMessage"
+                                 class="small mt-2 text-muted"
+                                 aria-live="polite">
+                            </div>
+
+                        </div>
 
                         <input type="hidden"
-                               name="Status"
-                               value="Booked" />
+                               name="AppointmentDate"
+                               id="addCombinedAppointmentDate" />
 
-                        <div class="form-text">
-                            New appointments are automatically booked.
+
+                        <!-- Status -->
+
+                        <div class="col-12 mb-3">
+
+                            <label for="addAppointmentStatus"
+                                   class="form-label">
+
+                                Status
+
+                            </label>
+
+                            <input type="text"
+                                   id="addAppointmentStatus"
+                                   class="form-control"
+                                   value="Booked"
+                                   readonly />
+
+                            <input type="hidden"
+                                   name="Status"
+                                   value="Booked" />
+
+                            <div class="form-text">
+                                New appointments are automatically booked.
+                            </div>
+
                         </div>
+
+
+                        <!-- Notes -->
+
+                        <div class="col-12 mb-3">
+
+                            <label for="addAppointmentNotes"
+                                   class="form-label">
+
+                                Notes
+
+                            </label>
+
+                            <textarea name="Notes"
+                                      id="addAppointmentNotes"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="500"
+                                      placeholder="Enter appointment notes (optional)"></textarea>
+
+                        </div>
+
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Notes</label>
+                    <div class="form-text">
 
-                        <textarea name="Notes"
-                                  class="form-control"
-                                  rows="3"
-                                  maxlength="500"></textarea>
+                        Fields marked with
+                        <span class="text-danger">*</span>
+                        are required.
+
                     </div>
 
                 </div>
@@ -379,38 +789,55 @@
                 <div class="modal-footer">
 
                     <button type="button"
-                            class="btn btn-secondary"
+                            class="btn btn-outline-secondary"
                             data-bs-dismiss="modal">
+
                         Cancel
                     </button>
 
                     <button type="submit"
-                            class="btn btn-primary"
+                            class="btn btn-primary management-button"
                             id="saveAppointmentButton"
                             disabled>
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="m5 12 4 4L19 6" />
+                        </svg>
+
                         Save Appointment
                     </button>
 
                 </div>
+
             </form>
+
         </div>
+
     </div>
+
 </div>
 
-<!-- EDIT APPOINTMENT MODAL -->
 
-<div class="modal fade"
+<!-- =========================================
+     EDIT APPOINTMENT MODAL
+========================================== -->
+
+<div class="modal fade management-modal"
      id="editAppointmentModal"
      tabindex="-1"
+     aria-labelledby="editAppointmentTitle"
      aria-hidden="true">
 
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
         <div class="modal-content">
 
             <form asp-area="Appointments"
                   asp-controller="Appointments"
                   asp-action="Edit"
-                  method="post">
+                  asp-antiforgery="false"
+                  method="post"
+                  id="editAppointmentForm">
 
                 @Html.AntiForgeryToken()
 
@@ -419,91 +846,214 @@
                        id="editAppointmentId" />
 
                 <div class="modal-header">
-                    <h5 class="modal-title">Edit Appointment</h5>
+
+                    <div>
+
+                        <h5 class="modal-title"
+                            id="editAppointmentTitle">
+
+                            Edit Appointment
+
+                        </h5>
+
+                        <p class="management-modal-subtitle">
+                            Update the details of a booked appointment.
+                        </p>
+
+                    </div>
 
                     <button type="button"
                             class="btn-close"
-                            data-bs-dismiss="modal"></button>
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
                 </div>
 
                 <div class="modal-body">
 
-                    <div class="mb-3">
-                        <label class="form-label">Patient</label>
+                    <div class="row">
 
-                        <select name="PatientId"
-                                id="editAppointmentPatient"
-                                class="form-select"
-                                required>
+                        <!-- Patient -->
 
-                            @foreach (var patient in patients)
-                            {
-                                <option value="@patient.Id">
-                                    @patient.Name
+                        <div class="col-md-6 mb-3">
+
+                            <label for="editAppointmentPatient"
+                                   class="form-label">
+
+                                Patient
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select name="PatientId"
+                                    id="editAppointmentPatient"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">Select Patient</option>
+
+                                @foreach (var patient in patients)
+                                {
+                                    <option value="@patient.Id">
+                                        @patient.Name - @patient.MRN
+                                    </option>
+                                }
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Doctor -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="editAppointmentDoctor"
+                                   class="form-label">
+
+                                Doctor
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select name="DoctorId"
+                                    id="editAppointmentDoctor"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">Select Doctor</option>
+
+                                @foreach (var doctor in doctors)
+                                {
+                                    <option value="@doctor.Id">
+                                        @doctor.Name - @doctor.Specialization
+                                    </option>
+                                }
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Appointment Date -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="editAppointmentDay"
+                                   class="form-label">
+
+                                Appointment Date
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input type="date"
+                                   id="editAppointmentDay"
+                                   class="form-control"
+                                   min="@today"
+                                   required />
+
+                            <div class="form-text">
+                                Sunday to Thursday only.
+                            </div>
+
+                        </div>
+
+
+                        <!-- Available Time -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="editAvailableTime"
+                                   class="form-label">
+
+                                Available Time
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select id="editAvailableTime"
+                                    class="form-select"
+                                    required
+                                    disabled>
+
+                                <option value="">
+                                    Select doctor and date first
                                 </option>
-                            }
 
-                        </select>
-                    </div>
+                            </select>
 
-                    <div class="mb-3">
-                        <label class="form-label">Doctor</label>
+                            <div class="form-text">
+                                08:00 AM - 03:00 PM.
+                                Each appointment lasts 30 minutes.
+                            </div>
 
-                        <select name="DoctorId"
-                                id="editAppointmentDoctor"
-                                class="form-select"
-                                required>
+                            <div id="editSlotsMessage"
+                                 class="small mt-2 text-muted"
+                                 aria-live="polite">
+                            </div>
 
-                            @foreach (var doctor in doctors)
-                            {
-                                <option value="@doctor.Id">
-                                    @doctor.Name - @doctor.Specialization
-                                </option>
-                            }
+                        </div>
 
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">
-                            Appointment Date &amp; Time
-                        </label>
-
-                        <input type="datetime-local"
+                        <input type="hidden"
                                name="AppointmentDate"
-                               id="editAppointmentDate"
-                               class="form-control"
-                               step="60"
-                               required />
+                               id="editCombinedAppointmentDate" />
 
-                        <div class="form-text">
-                            New times must follow clinic working hours
-                            and 30-minute appointment slots.
+
+                        <!-- Status -->
+
+                        <div class="col-12 mb-3">
+
+                            <label for="editAppointmentStatus"
+                                   class="form-label">
+
+                                Status
+
+                            </label>
+
+                            <input type="text"
+                                   name="Status"
+                                   id="editAppointmentStatus"
+                                   class="form-control"
+                                   readonly />
+
+                            <div class="form-text">
+                                Use Change Status to update the status.
+                            </div>
+
                         </div>
+
+
+                        <!-- Notes -->
+
+                        <div class="col-12 mb-3">
+
+                            <label for="editAppointmentNotes"
+                                   class="form-label">
+
+                                Notes
+
+                            </label>
+
+                            <textarea name="Notes"
+                                      id="editAppointmentNotes"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="500"
+                                      placeholder="Enter appointment notes (optional)"></textarea>
+
+                        </div>
+
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Status</label>
+                    <div class="alert alert-info small mb-0">
 
-                        <input type="text"
-                               name="Status"
-                               id="editAppointmentStatus"
-                               class="form-control"
-                               readonly />
+                        You can keep the current appointment time
+                        or select another available time.
 
-                        <div class="form-text">
-                            Use Change Status to update the status.
-                        </div>
-                    </div>
+                        Appointment changes are validated when saved.
 
-                    <div class="mb-3">
-                        <label class="form-label">Notes</label>
-
-                        <textarea name="Notes"
-                                  id="editAppointmentNotes"
-                                  class="form-control"
-                                  rows="3"
-                                  maxlength="500"></textarea>
                     </div>
 
                 </div>
@@ -511,35 +1061,53 @@
                 <div class="modal-footer">
 
                     <button type="button"
-                            class="btn btn-secondary"
+                            class="btn btn-outline-secondary"
                             data-bs-dismiss="modal">
+
                         Cancel
                     </button>
 
                     <button type="submit"
-                            class="btn btn-primary">
-                        Update Appointment
+                            class="btn btn-primary management-button"
+                            id="saveEditAppointmentButton"
+                            disabled>
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="m5 12 4 4L19 6" />
+                        </svg>
+
+                        Save Changes
                     </button>
 
                 </div>
+
             </form>
+
         </div>
+
     </div>
+
 </div>
 
-<!-- CHANGE STATUS MODAL -->
 
-<div class="modal fade"
+<!-- =========================================
+     CHANGE STATUS MODAL
+========================================== -->
+
+<div class="modal fade management-modal"
      id="statusAppointmentModal"
      tabindex="-1"
+     aria-labelledby="statusAppointmentTitle"
      aria-hidden="true">
 
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
         <div class="modal-content">
 
             <form asp-area="Appointments"
                   asp-controller="Appointments"
                   asp-action="UpdateStatus"
+                  asp-antiforgery="false"
                   method="post">
 
                 @Html.AntiForgeryToken()
@@ -550,32 +1118,60 @@
 
                 <div class="modal-header">
 
-                    <h5 class="modal-title">
-                        Change Appointment Status
-                    </h5>
+                    <div>
+
+                        <h5 class="modal-title"
+                            id="statusAppointmentTitle">
+
+                            Change Appointment Status
+
+                        </h5>
+
+                        <p class="management-modal-subtitle">
+                            Update the appointment progress.
+                        </p>
+
+                    </div>
 
                     <button type="button"
                             class="btn-close"
-                            data-bs-dismiss="modal"></button>
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
 
                 </div>
 
                 <div class="modal-body">
 
+                    <!-- Current Status -->
+
                     <div class="mb-3">
-                        <label class="form-label">
+
+                        <label for="currentAppointmentStatus"
+                               class="form-label">
+
                             Current Status
+
                         </label>
 
                         <input type="text"
                                id="currentAppointmentStatus"
                                class="form-control"
                                readonly />
+
                     </div>
 
+
+                    <!-- New Status -->
+
                     <div class="mb-3">
-                        <label class="form-label">
+
+                        <label for="newAppointmentStatus"
+                               class="form-label">
+
                             New Status
+                            <span class="text-danger">*</span>
+
                         </label>
 
                         <select name="status"
@@ -588,10 +1184,14 @@
                             </option>
 
                         </select>
+
                     </div>
 
                     <div class="alert alert-info small mb-0">
+
                         Only valid status transitions are available.
+                        Completed, Cancelled and No Show are final statuses.
+
                     </div>
 
                 </div>
@@ -599,35 +1199,51 @@
                 <div class="modal-footer">
 
                     <button type="button"
-                            class="btn btn-secondary"
+                            class="btn btn-outline-secondary"
                             data-bs-dismiss="modal">
+
                         Cancel
                     </button>
 
                     <button type="submit"
-                            class="btn btn-success">
+                            class="btn btn-success management-button">
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="m5 12 4 4L19 6" />
+                        </svg>
+
                         Update Status
                     </button>
 
                 </div>
+
             </form>
+
         </div>
+
     </div>
+
 </div>
 
-<!-- DELETE APPOINTMENT MODAL -->
 
-<div class="modal fade"
+<!-- =========================================
+     DELETE APPOINTMENT MODAL
+========================================== -->
+
+<div class="modal fade management-modal"
      id="deleteAppointmentModal"
      tabindex="-1"
+     aria-labelledby="deleteAppointmentTitle"
      aria-hidden="true">
 
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
         <div class="modal-content">
 
             <form asp-area="Appointments"
                   asp-controller="Appointments"
                   asp-action="Delete"
+                  asp-antiforgery="false"
                   method="post">
 
                 @Html.AntiForgeryToken()
@@ -638,407 +1254,987 @@
 
                 <div class="modal-header">
 
-                    <h5 class="modal-title">
-                        Delete Appointment
-                    </h5>
+                    <div>
+
+                        <h5 class="modal-title"
+                            id="deleteAppointmentTitle">
+
+                            Delete Appointment
+
+                        </h5>
+
+                        <p class="management-modal-subtitle">
+                            Confirm appointment removal.
+                        </p>
+
+                    </div>
 
                     <button type="button"
                             class="btn-close"
-                            data-bs-dismiss="modal"></button>
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
 
                 </div>
 
                 <div class="modal-body">
-                    Are you sure you want to delete this appointment?
+
+                    <div class="management-delete-icon">
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+                        </svg>
+
+                    </div>
+
+                    <h6 class="management-delete-title">
+                        Are you sure?
+                    </h6>
+
+                    <p class="management-delete-description">
+                        You are about to delete the following appointment.
+                    </p>
+
+                    <div class="management-delete-record">
+
+                        <div class="mb-3">
+
+                            <div class="management-record-label">
+                                Patient
+                            </div>
+
+                            <strong id="deleteAppointmentPatient"></strong>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <div class="management-record-label">
+                                Doctor
+                            </div>
+
+                            <strong id="deleteAppointmentDoctor"></strong>
+
+                        </div>
+
+                        <div>
+
+                            <div class="management-record-label">
+                                Appointment Date &amp; Time
+                            </div>
+
+                            <strong id="deleteAppointmentDate"></strong>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
                 <div class="modal-footer">
 
                     <button type="button"
-                            class="btn btn-secondary"
+                            class="btn btn-outline-secondary"
                             data-bs-dismiss="modal">
+
                         Cancel
                     </button>
 
                     <button type="submit"
-                            class="btn btn-danger">
-                        Delete
+                            class="btn btn-danger management-button">
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+                        </svg>
+
+                        Delete Appointment
                     </button>
 
                 </div>
+
             </form>
+
         </div>
+
     </div>
+
 </div>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
 
-        const doctorInput =
-            document.getElementById("addDoctorId");
+<!-- =========================================
+     JAVASCRIPT
+========================================== -->
+@section Scripts {
 
-        const dayInput =
-            document.getElementById("addAppointmentDay");
+    <script>
 
-        const timeInput =
-            document.getElementById("addAvailableTime");
+        document.addEventListener("DOMContentLoaded", function () {
 
-        const combinedInput =
-            document.getElementById("addCombinedAppointmentDate");
+            const slotsUrl =
+                '@Url.Action("GetAvailableSlots", "Appointments", new { area = "Appointments" })';
 
-        const slotsMessage =
-            document.getElementById("slotsMessage");
 
-        const saveButton =
-            document.getElementById("saveAppointmentButton");
+            // =========================================
+            // SHARED HELPER FUNCTIONS
+            // =========================================
 
-        const addForm =
-            document.getElementById("addAppointmentForm");
-
-        const addModal =
-            document.getElementById("addAppointmentModal");
-
-        const slotsUrl =
-            '@Url.Action("GetAvailableSlots", "Appointments", new { area = "Appointments" })';
-
-        function localDateString(date) {
-
-            const year = date.getFullYear();
-
-            const month =
-                String(date.getMonth() + 1).padStart(2, "0");
-
-            const day =
-                String(date.getDate()).padStart(2, "0");
-
-            return `${year}-${month}-${day}`;
-        }
-
-        function resetTimes(message) {
-
-            timeInput.innerHTML =
-                '<option value="">Select available time</option>';
-
-            timeInput.disabled = true;
-            saveButton.disabled = true;
-            combinedInput.value = "";
-
-            slotsMessage.textContent = message || "";
-            slotsMessage.className = "small mt-2 text-muted";
-        }
-
-        function updateCombinedDate() {
-
-            if (dayInput.value &&
-                timeInput.value &&
-                !timeInput.disabled) {
-
-                combinedInput.value =
-                    `${dayInput.value}T${timeInput.value}`;
-
-                saveButton.disabled = false;
-
-            } else {
-
-                combinedInput.value = "";
-                saveButton.disabled = true;
-            }
-        }
-
-        function formatTime(time) {
-
-            const parts = time.split(":");
-            const hour = Number(parts[0]);
-            const minute = parts[1];
-
-            const period = hour >= 12 ? "PM" : "AM";
-            const displayHour = hour % 12 || 12;
-
-            return `${displayHour}:${minute} ${period}`;
-        }
-
-        let latestRequest = 0;
-
-        async function loadAvailableTimes() {
-
-            const requestNumber = ++latestRequest;
-            const doctorId = doctorInput.value;
-            const date = dayInput.value;
-
-            resetTimes("");
-
-            if (!doctorId || !date) {
-
-                resetTimes("Select a doctor and date first.");
-                return;
+            function getElement(id) {
+                return document.getElementById(id);
             }
 
-            if (date < localDateString(new Date())) {
 
-                resetTimes("Appointment date cannot be in the past.");
-                return;
+            // Format Local Date
+
+            function localDateString(date) {
+
+                const year = date.getFullYear();
+
+                const month =
+                    String(date.getMonth() + 1).padStart(2, "0");
+
+                const day =
+                    String(date.getDate()).padStart(2, "0");
+
+                return `${year}-${month}-${day}`;
+
             }
 
-            const selectedDate =
-                new Date(`${date}T00:00:00`);
 
-            if (selectedDate.getDay() === 5 ||
-                selectedDate.getDay() === 6) {
+            // Format Time for Display
 
-                resetTimes("Clinic is closed on Friday and Saturday.");
-                return;
+            function formatTime(time) {
+
+                const parts = time.split(":");
+
+                const hour = Number(parts[0]);
+
+                const minute = parts[1];
+
+                const period =
+                    hour >= 12 ? "PM" : "AM";
+
+                const displayHour =
+                    hour % 12 || 12;
+
+                return `${displayHour}:${minute} ${period}`;
+
             }
 
-            slotsMessage.textContent =
-                "Loading available times...";
 
-            try {
+            // =========================================
+            // SHARED APPOINTMENT SLOT HANDLER
+            // =========================================
 
-                const url = `${slotsUrl}?doctorId=${encodeURIComponent(doctorId)}&date=${encodeURIComponent(date)}`;
+            function setupAppointmentSlots(config) {
 
-                const response = await fetch(url, {
-                    headers: {
-                        "Accept": "application/json"
+                const form = getElement(config.formId);
+
+                const modal = getElement(config.modalId);
+
+                const patientInput =
+                    getElement(config.patientId);
+
+                const doctorInput =
+                    getElement(config.doctorId);
+
+                const dayInput =
+                    getElement(config.dayId);
+
+                const timeInput =
+                    getElement(config.timeId);
+
+                const combinedInput =
+                    getElement(config.combinedId);
+
+                const messageElement =
+                    getElement(config.messageId);
+
+                const saveButton =
+                    getElement(config.saveButtonId);
+
+                let latestRequest = 0;
+
+                let originalAppointment = null;
+
+
+                // Display Slot Message
+
+                function showMessage(message, type = "muted") {
+
+                    messageElement.textContent = message;
+
+                    messageElement.className =
+                        `small mt-2 text-${type}`;
+
+                }
+
+
+                // Reset Available Times
+
+                function resetTimes(message = "") {
+
+                    timeInput.innerHTML =
+                        '<option value="">Select available time</option>';
+
+                    timeInput.disabled = true;
+
+                    saveButton.disabled = true;
+
+                    combinedInput.value = "";
+
+                    showMessage(message);
+
+                }
+
+
+                // Check Original Doctor and Date
+
+                function isOriginalDoctorAndDate() {
+
+                    return originalAppointment !== null &&
+                        doctorInput.value === originalAppointment.doctorId &&
+                        dayInput.value === originalAppointment.date;
+
+                }
+
+
+                // Check Original Appointment Selection
+
+                function isOriginalSelection() {
+
+                    return isOriginalDoctorAndDate() &&
+                        patientInput.value === originalAppointment.patientId &&
+                        timeInput.value === originalAppointment.time;
+
+                }
+
+
+                // Combine Appointment Date and Time
+
+                function updateCombinedDate() {
+
+                    combinedInput.value = "";
+
+                    if (dayInput.value &&
+                        timeInput.value &&
+                        !timeInput.disabled &&
+                        patientInput.value &&
+                        doctorInput.value) {
+
+                        const selectedDateTime =
+                            `${dayInput.value}T${timeInput.value}`;
+
+                        const selectedDate =
+                            new Date(selectedDateTime);
+
+                        if (isOriginalSelection() ||
+                            selectedDate > new Date()) {
+
+                            combinedInput.value =
+                                selectedDateTime;
+
+                        } else {
+
+                            showMessage(
+                                "Appointment date and time cannot be in the past.",
+                                "danger"
+                            );
+
+                        }
+
                     }
-                });
 
-                if (requestNumber !== latestRequest) {
-                    return;
+                    saveButton.disabled =
+                        !combinedInput.value;
+
                 }
 
-                if (!response.ok) {
-                    throw new Error("Could not load available times.");
-                }
 
-                const data = await response.json();
+                // Add Time Option
 
-                if (requestNumber !== latestRequest) {
-                    return;
-                }
-
-                const availableSlots =
-                    data.availableSlots || [];
-
-                if (availableSlots.length === 0) {
-
-                    resetTimes(
-                        data.isFullyBooked
-                            ? "Fully Booked - No available times for this doctor."
-                            : (data.message || "No available times.")
-                    );
-
-                    slotsMessage.className =
-                        "small mt-2 text-danger";
-
-                    return;
-                }
-
-                timeInput.innerHTML =
-                    '<option value="">Select available time</option>';
-
-                availableSlots.forEach(function (time) {
+                function addTimeOption(time, isCurrentTime = false) {
 
                     const option =
                         document.createElement("option");
 
                     option.value = time;
-                    option.textContent = formatTime(time);
-
-                    timeInput.appendChild(option);
-                });
-
-                timeInput.disabled = false;
-
-                slotsMessage.textContent =
-                    `${availableSlots.length} available time(s).`;
-
-                slotsMessage.className =
-                    "small mt-2 text-success";
-
-            } catch (error) {
-
-                if (requestNumber !== latestRequest) {
-                    return;
-                }
-
-                resetTimes("Unable to load available times. Check that both projects are running.");
-
-                slotsMessage.className =
-                    "small mt-2 text-danger";
-            }
-        }
-
-        doctorInput.addEventListener(
-            "change",
-            loadAvailableTimes
-        );
-
-        dayInput.addEventListener(
-            "change",
-            loadAvailableTimes
-        );
-
-        timeInput.addEventListener(
-            "change",
-            updateCombinedDate
-        );
-
-        addModal.addEventListener(
-            "show.bs.modal",
-            function () {
-
-                const now = new Date();
-
-                dayInput.min = localDateString(now);
-
-                if (!dayInput.value ||
-                    dayInput.value < dayInput.min) {
-
-                    dayInput.value = dayInput.min;
-                }
-
-                loadAvailableTimes();
-            }
-        );
-
-        addForm.addEventListener(
-            "submit",
-            function (event) {
-
-                updateCombinedDate();
-
-                if (!combinedInput.value) {
-
-                    event.preventDefault();
-
-                    slotsMessage.textContent =
-                        "Please select an available appointment time.";
-
-                    slotsMessage.className =
-                        "small mt-2 text-danger";
-                }
-            }
-        );
-
-        // EDIT APPOINTMENT
-
-        document.querySelectorAll(
-            ".edit-appointment-btn"
-        ).forEach(function (button) {
-
-            button.addEventListener("click", function () {
-
-                document.getElementById(
-                    "editAppointmentId"
-                ).value = this.dataset.id;
-
-                document.getElementById(
-                    "editAppointmentPatient"
-                ).value = this.dataset.patient;
-
-                document.getElementById(
-                    "editAppointmentDoctor"
-                ).value = this.dataset.doctor;
-
-                document.getElementById(
-                    "editAppointmentDate"
-                ).value = this.dataset.date;
-
-                document.getElementById(
-                    "editAppointmentStatus"
-                ).value = this.dataset.status;
-
-                document.getElementById(
-                    "editAppointmentNotes"
-                ).value = this.dataset.notes || "";
-            });
-        });
-
-        // CHANGE APPOINTMENT STATUS
-
-        const allowedTransitions = {
-
-            Booked: [
-                "CheckedIn",
-                "Cancelled",
-                "NoShow"
-            ],
-
-            CheckedIn: [
-                "Completed"
-            ],
-
-            Completed: [],
-            Cancelled: [],
-            NoShow: []
-        };
-
-        const statusLabels = {
-
-            Booked: "Booked",
-            CheckedIn: "Checked In",
-            Completed: "Completed",
-            Cancelled: "Cancelled",
-            NoShow: "No Show"
-        };
-
-        document.querySelectorAll(
-            ".status-appointment-btn"
-        ).forEach(function (button) {
-
-            button.addEventListener("click", function () {
-
-                const currentStatus =
-                    this.dataset.status === "Scheduled"
-                        ? "Booked"
-                        : this.dataset.status;
-
-                document.getElementById(
-                    "statusAppointmentId"
-                ).value = this.dataset.id;
-
-                document.getElementById(
-                    "currentAppointmentStatus"
-                ).value =
-                    statusLabels[currentStatus] || currentStatus;
-
-                const statusSelect =
-                    document.getElementById("newAppointmentStatus");
-
-                statusSelect.innerHTML =
-                    '<option value="">Select New Status</option>';
-
-                const nextStatuses =
-                    allowedTransitions[currentStatus] || [];
-
-                nextStatuses.forEach(function (status) {
-
-                    const option =
-                        document.createElement("option");
-
-                    option.value = status;
 
                     option.textContent =
-                        statusLabels[status] || status;
+                        formatTime(time);
 
-                    statusSelect.appendChild(option);
-                });
+                    if (isCurrentTime) {
+
+                        option.textContent +=
+                            " (Current Appointment Time)";
+
+                    }
+
+                    timeInput.appendChild(option);
+
+                }
+
+
+                // Load Available Appointment Slots
+
+                async function loadAvailableTimes() {
+
+                    const requestNumber =
+                        ++latestRequest;
+
+                    const doctorId =
+                        doctorInput.value;
+
+                    const date =
+                        dayInput.value;
+
+                    resetTimes();
+
+                    if (!doctorId || !date) {
+
+                        showMessage(
+                            "Select a doctor and date first."
+                        );
+
+                        return;
+
+                    }
+
+                    const sameDoctorAndDate =
+                        isOriginalDoctorAndDate();
+
+                    const currentTime =
+                        sameDoctorAndDate
+                            ? originalAppointment.time
+                            : null;
+
+                    const today =
+                        localDateString(new Date());
+
+                    const selectedDate =
+                        new Date(`${date}T00:00:00`);
+
+                    const isClosedDay =
+                        selectedDate.getDay() === 5 ||
+                        selectedDate.getDay() === 6;
+
+
+                    // Do not allow new bookings in the past.
+
+                    if (date < today || isClosedDay) {
+
+                        if (currentTime) {
+
+                            addTimeOption(currentTime, true);
+
+                            timeInput.disabled = false;
+
+                            timeInput.value = currentTime;
+
+                            showMessage(
+                                "Only the original appointment time can be retained.",
+                                "warning"
+                            );
+
+                            updateCombinedDate();
+
+                        } else {
+
+                            showMessage(
+                                date < today
+                                    ? "Appointment date cannot be in the past."
+                                    : "Clinic is closed on Friday and Saturday.",
+                                "danger"
+                            );
+
+                        }
+
+                        return;
+
+                    }
+
+                    showMessage(
+                        "Loading available times..."
+                    );
+
+                    try {
+
+                        const url =
+                            `${slotsUrl}?doctorId=${encodeURIComponent(doctorId)}&date=${encodeURIComponent(date)}`;
+
+                        const response = await fetch(url, {
+
+                            headers: {
+                                "Accept": "application/json"
+                            },
+
+                            cache: "no-store"
+
+                        });
+
+                        if (requestNumber !== latestRequest) {
+                            return;
+                        }
+
+                        if (!response.ok) {
+
+                            let errorMessage =
+                                "Could not load available times.";
+
+                            try {
+
+                                const errorData =
+                                    await response.json();
+
+                                errorMessage =
+                                    errorData.message || errorMessage;
+
+                            } catch {
+
+                                // Use the default error message.
+
+                            }
+
+                            throw new Error(errorMessage);
+
+                        }
+
+                        const data =
+                            await response.json();
+
+                        if (requestNumber !== latestRequest) {
+                            return;
+                        }
+
+                        const availableSlots =
+                            Array.isArray(data.availableSlots)
+                                ? data.availableSlots
+                                : [];
+
+                        const allSlots =
+                            [...availableSlots];
+
+
+                        // Include the current appointment time
+                        // only for the original doctor and date.
+
+                        if (currentTime &&
+                            !allSlots.includes(currentTime)) {
+
+                            allSlots.push(currentTime);
+
+                        }
+
+
+                        // Remove duplicates and sort times.
+
+                        const uniqueSlots =
+                            [...new Set(allSlots)].sort();
+
+
+                        // No Available Times
+
+                        if (uniqueSlots.length === 0) {
+
+                            showMessage(
+
+                                data.isFullyBooked
+
+                                    ? "Fully Booked - No available times for this doctor."
+
+                                    : (data.message || "No available times."),
+
+                                "danger"
+
+                            );
+
+                            return;
+
+                        }
+
+
+                        // Populate Available Times
+
+                        uniqueSlots.forEach(function (time) {
+
+                            addTimeOption(
+                                time,
+                                time === currentTime
+                            );
+
+                        });
+
+                        timeInput.disabled = false;
+
+
+                        // Select the current appointment time
+                        // automatically when editing.
+
+                        if (currentTime) {
+
+                            timeInput.value = currentTime;
+
+                        }
+
+                        const newSlotsCount =
+                            uniqueSlots.filter(
+                                time => time !== currentTime
+                            ).length;
+
+                        if (currentTime) {
+
+                            showMessage(
+
+                                newSlotsCount > 0
+
+                                    ? `${newSlotsCount} other available time(s). Current appointment time retained.`
+
+                                    : "Only the current appointment time is available.",
+
+                                newSlotsCount > 0
+                                    ? "success"
+                                    : "warning"
+
+                            );
+
+                        } else {
+
+                            showMessage(
+                                `${uniqueSlots.length} available time(s).`,
+                                "success"
+                            );
+
+                        }
+
+                        updateCombinedDate();
+
+                    } catch (error) {
+
+                        if (requestNumber !== latestRequest) {
+                            return;
+                        }
+
+                        resetTimes();
+
+                        showMessage(
+
+                            error instanceof Error &&
+                                error.message !== "Failed to fetch"
+
+                                ? error.message
+
+                                : "Unable to load available times. Check that both projects are running.",
+
+                            "danger"
+
+                        );
+
+                    }
+
+                }
+
+
+                // =========================================
+                // FORM EVENTS
+                // =========================================
+
+                patientInput.addEventListener(
+                    "change",
+                    updateCombinedDate
+                );
+
+                doctorInput.addEventListener(
+                    "change",
+                    loadAvailableTimes
+                );
+
+                dayInput.addEventListener(
+                    "change",
+                    loadAvailableTimes
+                );
+
+                timeInput.addEventListener(
+                    "change",
+                    updateCombinedDate
+                );
+
+
+                // Open Modal
+
+                modal.addEventListener(
+                    "show.bs.modal",
+                    function (event) {
+
+                        latestRequest++;
+
+                        resetTimes();
+
+                        originalAppointment = null;
+
+                        const today =
+                            localDateString(new Date());
+
+                        dayInput.min = today;
+
+
+                        // Edit Appointment
+
+                        if (config.isEdit) {
+
+                            const button =
+                                event.relatedTarget;
+
+                            if (!button) {
+
+                                showMessage(
+                                    "Could not read appointment information.",
+                                    "danger"
+                                );
+
+                                return;
+
+                            }
+
+                            const dateParts =
+                                button.dataset.date.split("T");
+
+                            originalAppointment = {
+
+                                id: button.dataset.id,
+
+                                patientId: button.dataset.patient,
+
+                                doctorId: button.dataset.doctor,
+
+                                date: dateParts[0],
+
+                                time: dateParts[1]
+
+                            };
+
+                            getElement(
+                                "editAppointmentId"
+                            ).value = originalAppointment.id;
+
+                            patientInput.value =
+                                originalAppointment.patientId;
+
+                            doctorInput.value =
+                                originalAppointment.doctorId;
+
+
+                            // Allow the original date to be retained.
+
+                            if (originalAppointment.date < today) {
+
+                                dayInput.min =
+                                    originalAppointment.date;
+
+                            }
+
+                            dayInput.value =
+                                originalAppointment.date;
+
+                            getElement(
+                                "editAppointmentStatus"
+                            ).value = button.dataset.status;
+
+                            getElement(
+                                "editAppointmentNotes"
+                            ).value = button.dataset.notes || "";
+
+                        }
+
+
+                        // Add Appointment
+
+                        else {
+
+                            if (!dayInput.value ||
+                                dayInput.value < today) {
+
+                                dayInput.value = today;
+
+                            }
+
+                        }
+
+                        loadAvailableTimes();
+
+                    }
+                );
+
+
+                // Close Modal
+
+                modal.addEventListener(
+                    "hidden.bs.modal",
+                    function () {
+
+                        latestRequest++;
+
+                        originalAppointment = null;
+
+                        resetTimes();
+
+                    }
+                );
+
+
+                // Submit Appointment Form
+
+                form.addEventListener(
+                    "submit",
+                    function (event) {
+
+                        updateCombinedDate();
+
+                        if (!combinedInput.value ||
+                            !patientInput.value ||
+                            !doctorInput.value) {
+
+                            event.preventDefault();
+
+                            showMessage(
+                                "Please select a patient, doctor and valid appointment time.",
+                                "danger"
+                            );
+
+                        }
+
+                    }
+                );
+
+            }
+
+
+            // =========================================
+            // ADD APPOINTMENT
+            // =========================================
+
+            setupAppointmentSlots({
+
+                formId: "addAppointmentForm",
+
+                modalId: "addAppointmentModal",
+
+                patientId: "addAppointmentPatient",
+
+                doctorId: "addDoctorId",
+
+                dayId: "addAppointmentDay",
+
+                timeId: "addAvailableTime",
+
+                combinedId: "addCombinedAppointmentDate",
+
+                messageId: "slotsMessage",
+
+                saveButtonId: "saveAppointmentButton",
+
+                isEdit: false
+
             });
+
+
+            // =========================================
+            // EDIT APPOINTMENT
+            // =========================================
+
+            setupAppointmentSlots({
+
+                formId: "editAppointmentForm",
+
+                modalId: "editAppointmentModal",
+
+                patientId: "editAppointmentPatient",
+
+                doctorId: "editAppointmentDoctor",
+
+                dayId: "editAppointmentDay",
+
+                timeId: "editAvailableTime",
+
+                combinedId: "editCombinedAppointmentDate",
+
+                messageId: "editSlotsMessage",
+
+                saveButtonId: "saveEditAppointmentButton",
+
+                isEdit: true
+
+            });
+
+
+            // =========================================
+            // CHANGE APPOINTMENT STATUS
+            // =========================================
+
+            const allowedTransitions = {
+
+                Booked: [
+                    "CheckedIn",
+                    "Cancelled",
+                    "NoShow"
+                ],
+
+                CheckedIn: [
+                    "Completed"
+                ],
+
+                Completed: [],
+
+                Cancelled: [],
+
+                NoShow: []
+
+            };
+
+            const statusLabels = {
+
+                Booked: "Booked",
+
+                CheckedIn: "Checked In",
+
+                Completed: "Completed",
+
+                Cancelled: "Cancelled",
+
+                NoShow: "No Show"
+
+            };
+
+            const statusModal =
+                getElement("statusAppointmentModal");
+
+            statusModal.addEventListener(
+                "show.bs.modal",
+                function (event) {
+
+                    const button =
+                        event.relatedTarget;
+
+                    if (!button) {
+                        return;
+                    }
+
+                    const currentStatus =
+
+                        button.dataset.status === "Scheduled"
+
+                            ? "Booked"
+
+                            : button.dataset.status;
+
+                    getElement(
+                        "statusAppointmentId"
+                    ).value = button.dataset.id;
+
+                    getElement(
+                        "currentAppointmentStatus"
+                    ).value =
+
+                        statusLabels[currentStatus] ||
+                        currentStatus;
+
+                    const statusSelect =
+                        getElement("newAppointmentStatus");
+
+                    statusSelect.innerHTML =
+                        '<option value="">Select New Status</option>';
+
+                    const nextStatuses =
+                        allowedTransitions[currentStatus] || [];
+
+                    nextStatuses.forEach(function (status) {
+
+                        const option =
+                            document.createElement("option");
+
+                        option.value = status;
+
+                        option.textContent =
+                            statusLabels[status] || status;
+
+                        statusSelect.appendChild(option);
+
+                    });
+
+                }
+            );
+
+
+            // =========================================
+            // DELETE APPOINTMENT
+            // =========================================
+
+            const deleteModal =
+                getElement("deleteAppointmentModal");
+
+            deleteModal.addEventListener(
+                "show.bs.modal",
+                function (event) {
+
+                    const button =
+                        event.relatedTarget;
+
+                    if (!button) {
+                        return;
+                    }
+
+                    getElement(
+                        "deleteAppointmentId"
+                    ).value = button.dataset.id;
+
+                    getElement(
+                        "deleteAppointmentPatient"
+                    ).textContent = button.dataset.patient || "";
+
+                    getElement(
+                        "deleteAppointmentDoctor"
+                    ).textContent = button.dataset.doctor || "";
+
+                    getElement(
+                        "deleteAppointmentDate"
+                    ).textContent = button.dataset.date || "";
+
+                }
+            );
+
+
+            // =========================================
+            // RESET MODAL SCROLL POSITION
+            // =========================================
+
+            [
+                "addAppointmentModal",
+                "editAppointmentModal",
+                "statusAppointmentModal",
+                "deleteAppointmentModal"
+
+            ].forEach(function (id) {
+
+                const modal =
+                    getElement(id);
+
+                modal.addEventListener(
+                    "shown.bs.modal",
+                    function () {
+
+                        const modalBody =
+                            modal.querySelector(".modal-body");
+
+                        if (modalBody) {
+
+                            modalBody.scrollTop = 0;
+
+                        }
+
+                    }
+                );
+
+            });
+
         });
 
-        // DELETE APPOINTMENT
-
-        document.querySelectorAll(
-            ".delete-appointment-btn"
-        ).forEach(function (button) {
-
-            button.addEventListener("click", function () {
-
-                document.getElementById(
-                    "deleteAppointmentId"
-                ).value = this.dataset.id;
-            });
-        });
-
-    });
-</script>
+    </script>
+}

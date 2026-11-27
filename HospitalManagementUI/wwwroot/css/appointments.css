@@ -1,0 +1,186 @@
+﻿
+/* =========================================
+   Appointments Management
+========================================= */
+
+.appointments-page {
+    width: 100%;
+}
+
+
+/* =========================================
+   Appointment Statistics
+========================================= */
+
+.appointment-stat-card {
+    --appointment-stat-color: var(--primary);
+    border-top: 3px solid var(--appointment-stat-color);
+}
+
+    .appointment-stat-card .card-body {
+        padding: 18px 16px;
+    }
+
+.appointment-stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+
+.appointment-stat-number {
+    color: var(--appointment-stat-color);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================
+   Statistics Status Colors
+========================================= */
+
+.appointment-stat-total {
+    --appointment-stat-color: var(--primary);
+}
+
+.appointment-stat-booked {
+    --appointment-stat-color: #2563eb;
+}
+
+.appointment-stat-checkedin {
+    --appointment-stat-color: #0d9488;
+}
+
+.appointment-stat-completed {
+    --appointment-stat-color: #15803d;
+}
+
+.appointment-stat-cancelled {
+    --appointment-stat-color: #dc2626;
+}
+
+.appointment-stat-noshow {
+    --appointment-stat-color: #d97706;
+}
+
+
+/* =========================================
+   Clinic Working Hours
+========================================= */
+
+.appointment-hours-card {
+    border-left: 4px solid var(--primary);
+}
+
+    .appointment-hours-card .card-body {
+        padding: 16px 20px;
+    }
+
+    .appointment-hours-card .management-stat-icon {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        border-radius: 10px;
+    }
+
+        .appointment-hours-card .management-stat-icon svg {
+            width: 23px;
+            height: 23px;
+        }
+
+
+/* =========================================
+   Appointments Table
+========================================= */
+
+.appointments-page .management-entity {
+    min-width: 150px;
+}
+
+.appointments-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.appointment-notes {
+    min-width: 150px;
+    max-width: 280px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.appointments-page .table-actions {
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+
+/* =========================================
+   Appointment Modal Forms
+========================================= */
+
+#addAppointmentModal .form-control[readonly],
+#editAppointmentModal .form-control[readonly],
+#statusAppointmentModal .form-control[readonly] {
+    background: #f1f5f9;
+    color: var(--text-secondary);
+}
+
+#addAvailableTime:disabled {
+    background: #f1f5f9;
+    color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+#slotsMessage {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+#deleteAppointmentModal .management-delete-record strong {
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   Responsive Design
+========================================= */
+
+@media (max-width: 768px) {
+
+    .appointment-stat-card .card-body {
+        padding: 14px;
+    }
+
+    .appointment-stat-label {
+        font-size: 11px;
+    }
+
+    .appointment-stat-number {
+        font-size: 26px;
+    }
+
+    .appointment-hours-card .card-body {
+        padding: 14px 16px;
+    }
+
+    .appointment-notes {
+        min-width: 130px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .appointment-stat-number {
+        font-size: 24px;
+    }
+}

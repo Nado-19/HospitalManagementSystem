@@ -12,7 +12,7 @@
     .management-modal svg {
         fill: none;
         stroke: currentColor;
-        stroke-width: 1.7;
+        stroke-width: 1.7px;
         stroke-linecap: round;
         stroke-linejoin: round;
     }
@@ -273,7 +273,6 @@
 
 /* =========================================
    Scrollable Modal Forms
-   Fix Add and Edit Modal Scrolling
 ========================================= */
 
 .management-modal .modal-dialog-scrollable .modal-content {
@@ -348,49 +347,6 @@
 
 
 /* =========================================
-   Responsive Design
-========================================= */
-
-@media (max-width: 768px) {
-
-    .management-stat-icon {
-        width: 46px;
-        height: 46px;
-        min-width: 46px;
-    }
-
-        .management-stat-icon svg {
-            width: 23px;
-            height: 23px;
-        }
-
-    .management-stat-number {
-        font-size: 26px;
-    }
-
-    .management-section-title {
-        font-size: 15px;
-    }
-
-    .management-section-subtitle {
-        font-size: 11px;
-    }
-
-    .management-modal .modal-header,
-    .management-modal .modal-body {
-        padding: 18px;
-    }
-
-    .management-modal .modal-footer {
-        padding: 14px 18px;
-    }
-
-    .management-entity {
-        min-width: 150px;
-    }
-}
-
-/* =========================================
    Management Search Results
 ========================================= */
 
@@ -453,4 +409,48 @@
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
+}
+
+
+/* =========================================
+   Responsive Design
+========================================= */
+
+@media (max-width: 768px) {
+
+    .management-stat-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+    }
+
+        .management-stat-icon svg {
+            width: 23px;
+            height: 23px;
+        }
+
+    .management-stat-number {
+        font-size: 26px;
+    }
+
+    .management-section-title {
+        font-size: 15px;
+    }
+
+    .management-section-subtitle {
+        font-size: 11px;
+    }
+
+    .management-modal .modal-header,
+    .management-modal .modal-body {
+        padding: 18px;
+    }
+
+    .management-modal .modal-footer {
+        padding: 14px 18px;
+    }
+
+    .management-entity {
+        min-width: 150px;
+    }
 }
