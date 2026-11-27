@@ -1,0 +1,418 @@
+﻿
+/* =========================================
+   Dashboard - Hospital Management System
+========================================= */
+
+.dashboard-page {
+    width: 100%;
+}
+
+    /* Shared SVG Icons */
+
+    .dashboard-page svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+/* Page Header Button */
+
+.dashboard-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+    .dashboard-button svg {
+        width: 18px;
+        height: 18px;
+    }
+
+
+/* =========================================
+   Main Statistics
+========================================= */
+
+.dashboard-stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .dashboard-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(23, 53, 76, 0.09);
+    }
+
+.dashboard-stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+    .dashboard-stat-icon svg {
+        width: 25px;
+        height: 25px;
+    }
+
+.dashboard-stat-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 7px;
+}
+
+.dashboard-stat-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dashboard-stat-number {
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-stat-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+    .dashboard-stat-link:hover {
+        color: var(--primary-hover);
+    }
+
+    .dashboard-stat-link svg {
+        width: 15px;
+        height: 15px;
+    }
+
+
+/* =========================================
+   Section Headers
+========================================= */
+
+.dashboard-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.dashboard-section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.dashboard-section-subtitle {
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.dashboard-total {
+    padding: 7px 11px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+    .dashboard-total strong {
+        color: var(--text-primary);
+    }
+
+
+/* =========================================
+   Appointment Overview
+========================================= */
+
+.dashboard-progress-item {
+    margin-bottom: 22px;
+}
+
+    .dashboard-progress-item:last-child {
+        margin-bottom: 0;
+    }
+
+.dashboard-progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.dashboard-progress-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.dashboard-status-dot {
+    width: 9px;
+    height: 9px;
+    min-width: 9px;
+    border-radius: 50%;
+}
+
+.dashboard-progress-value {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+    .dashboard-progress-value strong {
+        color: var(--text-primary);
+    }
+
+.dashboard-progress {
+    height: 8px;
+    border-radius: 20px;
+    background: #edf2f7;
+    overflow: hidden;
+}
+
+    .dashboard-progress .progress-bar {
+        border-radius: 20px;
+        transition: width 0.4s ease;
+    }
+
+
+/* =========================================
+   Today's Appointments
+========================================= */
+
+.dashboard-today-card {
+    background: linear-gradient( 145deg, #087f7d, #0f766e );
+    color: white;
+    border: none;
+}
+
+    .dashboard-today-card .card-body {
+        padding: 25px;
+    }
+
+.dashboard-today-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+    .dashboard-today-icon svg {
+        width: 25px;
+        height: 25px;
+    }
+
+.dashboard-today-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: white;
+}
+
+.dashboard-today-description {
+    color: #d1fae5;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.dashboard-today-number {
+    font-size: 58px;
+    line-height: 1.2;
+    font-weight: 700;
+    margin-bottom: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-today-date {
+    font-size: 12px;
+    color: #d1fae5;
+    margin-bottom: 25px;
+}
+
+.dashboard-today-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: white;
+    border-color: white;
+    color: #0f766e;
+    font-weight: 600;
+}
+
+    .dashboard-today-button:hover {
+        background: #e5f5f3;
+        border-color: #e5f5f3;
+        color: #0f766e;
+    }
+
+    .dashboard-today-button svg {
+        width: 17px;
+        height: 17px;
+    }
+
+
+/* =========================================
+   Recent Appointments
+========================================= */
+
+.dashboard-record-id {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.dashboard-patient-name {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.dashboard-appointment-date {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.dashboard-appointment-time {
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.dashboard-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.dashboard-page .status-unknown {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.dashboard-empty-icon {
+    width: 27px;
+    height: 27px;
+}
+
+
+/* =========================================
+   Quick Access
+========================================= */
+
+.dashboard-quick-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: white;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+    .dashboard-quick-link:hover {
+        background: var(--primary-light);
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+.dashboard-quick-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .dashboard-quick-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+.dashboard-quick-arrow {
+    width: 15px;
+    height: 15px;
+    min-width: 15px;
+    margin-left: auto;
+    color: var(--primary);
+}
+
+
+/* =========================================
+   Responsive Design
+========================================= */
+
+@media (max-width: 768px) {
+
+    .dashboard-stat-number {
+        font-size: 27px;
+    }
+
+    .dashboard-section-title {
+        font-size: 15px;
+    }
+
+    .dashboard-today-number {
+        font-size: 48px;
+    }
+
+    .dashboard-today-card .card-body {
+        padding: 20px;
+    }
+
+    .dashboard-progress-label {
+        font-size: 12px;
+    }
+
+    .dashboard-quick-link {
+        min-height: 56px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dashboard-stat-card,
+    .dashboard-progress .progress-bar,
+    .dashboard-quick-link {
+        transition: none;
+    }
+
+        .dashboard-stat-card:hover {
+            transform: none;
+        }
+}

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="HospitalManagementAPI/HospitalManagementAPI.csproj" />
+  <Project Path="HospitalManagementUI/HospitalManagementUI.csproj" Id="3bf641f1-5328-49fd-9af5-137b9c588a39" />
+</Solution>

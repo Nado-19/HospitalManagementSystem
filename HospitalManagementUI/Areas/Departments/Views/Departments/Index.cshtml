@@ -1,0 +1,691 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using System.Globalization
+@model List<HospitalManagementUI.Areas.Departments.Models.Department>
+
+@{
+    ViewData["Title"] = "Departments";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var loadError = ViewBag.Error as string;
+    var hasError = !string.IsNullOrWhiteSpace(loadError);
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/management.css"
+          asp-append-version="true" />
+}
+
+<div class="management-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+
+        <div>
+            <h1 class="page-title">Departments Management</h1>
+
+            <p class="page-subtitle">
+                View and manage hospital departments and locations.
+            </p>
+        </div>
+
+        <button type="button"
+                class="btn btn-primary management-button"
+                data-bs-toggle="modal"
+                data-bs-target="#addModal">
+
+            <svg viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+
+            Add Department
+
+        </button>
+
+    </div>
+
+    <!-- Messages -->
+    @if (hasError)
+    {
+        <div class="alert alert-danger" role="alert">
+            @loadError
+        </div>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-6 col-xl-4">
+
+            <div class="card management-stat-card">
+
+                <div class="card-body d-flex align-items-center gap-3">
+
+                    <div class="management-stat-icon">
+
+                        <svg viewBox="0 0 24 24">
+                            <rect x="4" y="3" width="16" height="18" rx="2" />
+                            <path d="M12 6v6M9 9h6M9 21v-5h6v5" />
+                        </svg>
+
+                    </div>
+
+                    <div>
+
+                        <div class="management-stat-label">
+                            Total Departments
+                        </div>
+
+                        <div class="management-stat-number">
+                            @(hasError ? "—" : Model.Count.ToString())
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Departments List -->
+    <div class="card">
+
+        <div class="card-header management-section-header">
+
+            <div>
+
+                <h2 class="management-section-title">
+                    Departments List
+                </h2>
+
+                <p class="management-section-subtitle">
+                    Manage registered hospital departments
+                </p>
+
+            </div>
+
+            <div class="management-record-count">
+                @(hasError ? "—" : Model.Count.ToString()) Records
+            </div>
+
+        </div>
+
+        @if (hasError || Model.Count == 0)
+        {
+            <div class="empty-state">
+
+                <div class="empty-state-icon">
+
+                    <svg class="management-empty-icon"
+                         viewBox="0 0 24 24">
+
+                        <rect x="4" y="3" width="16" height="18" rx="2" />
+                        <path d="M12 6v6M9 9h6M9 21v-5h6v5" />
+
+                    </svg>
+
+                </div>
+
+                <div class="empty-state-title">
+
+                    @(hasError
+                        ? "Departments unavailable"
+                        : "No departments found")
+
+                </div>
+
+                <p class="mb-3">
+
+                    @(hasError
+                        ? "Please reload the page and try again."
+                        : "Add your first department to get started.")
+
+                </p>
+
+                @if (hasError)
+                {
+                    <a asp-area="Departments"
+                       asp-controller="Departments"
+                       asp-action="Index"
+                       class="btn btn-outline-primary">
+
+                        Retry
+
+                    </a>
+                }
+                else
+                {
+                    <button type="button"
+                            class="btn btn-primary management-button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#addModal">
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 5v14M5 12h14" />
+                        </svg>
+
+                        Add Department
+
+                    </button>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Department Name</th>
+                            <th scope="col">Location</th>
+                            <th scope="col">Created Date</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var department in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    <span class="management-record-id">
+                                        #@department.Id
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="management-entity">
+
+                                        <div class="management-entity-icon">
+
+                                            <svg viewBox="0 0 24 24">
+                                                <rect x="4" y="3" width="16" height="18" rx="2" />
+                                                <path d="M12 6v6M9 9h6M9 21v-5h6v5" />
+                                            </svg>
+
+                                        </div>
+
+                                        <span class="management-entity-name">
+                                            @department.Name
+                                        </span>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="management-location">
+
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                                            <circle cx="12" cy="10" r="3" />
+                                        </svg>
+
+                                        <span>
+                                            @(string.IsNullOrWhiteSpace(department.Location)
+                                                ? "—"
+                                                : department.Location)
+                                        </span>
+
+                                    </div>
+
+                                </td>
+
+                                <td class="text-nowrap">
+
+                                    @department.CreatedAt.ToString(
+                                        "dd MMM yyyy",
+                                        CultureInfo.InvariantCulture)
+
+                                </td>
+
+                                <td>
+
+                                    <span class="status-badge status-active">
+
+                                        <span class="management-status-dot"></span>
+
+                                        Active
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="table-actions">
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary management-button"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editModal-@department.Id">
+
+                                            <svg viewBox="0 0 24 24">
+                                                <path d="m14 5 5 5M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z" />
+                                            </svg>
+
+                                            Edit
+
+                                        </button>
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger management-button"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal-@department.Id">
+
+                                            <svg viewBox="0 0 24 24">
+                                                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+                                            </svg>
+
+                                            Delete
+
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="card-footer management-table-footer">
+
+                Showing @Model.Count department(s)
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+
+<!-- Add Department Modal -->
+<div class="modal fade management-modal"
+     id="addModal"
+     tabindex="-1"
+     aria-labelledby="addModalTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form method="post"
+                  action="@Url.Action("Create", "Departments", new { area = "Departments" })">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header">
+
+                    <div>
+
+                        <h5 class="modal-title" id="addModalTitle">
+                            Add Department
+                        </h5>
+
+                        <p class="management-modal-subtitle">
+                            Enter the new department information.
+                        </p>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+
+                        <label for="addDepartmentName"
+                               class="form-label">
+
+                            Department Name
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <input type="text"
+                               id="addDepartmentName"
+                               name="name"
+                               class="form-control"
+                               placeholder="Enter department name"
+                               maxlength="100"
+                               required />
+
+                    </div>
+
+                    <div>
+
+                        <label for="addDepartmentLocation"
+                               class="form-label">
+
+                            Location
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <input type="text"
+                               id="addDepartmentLocation"
+                               name="location"
+                               class="form-control"
+                               placeholder="Enter building or floor"
+                               maxlength="200"
+                               required />
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        Save Department
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@foreach (var department in Model)
+{
+    <!-- Edit Department Modal -->
+    <div class="modal fade management-modal"
+         id="editModal-@department.Id"
+         tabindex="-1"
+         aria-labelledby="editModalTitle-@department.Id"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <form method="post"
+                      action="@Url.Action("Edit", "Departments", new { area = "Departments" })">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           value="@department.Id" />
+
+                    <div class="modal-header">
+
+                        <div>
+
+                            <h5 class="modal-title"
+                                id="editModalTitle-@department.Id">
+
+                                Edit Department
+
+                            </h5>
+
+                            <p class="management-modal-subtitle">
+                                Update the department information.
+                            </p>
+
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+
+                            <label for="editName-@department.Id"
+                                   class="form-label">
+
+                                Department Name
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input type="text"
+                                   id="editName-@department.Id"
+                                   name="name"
+                                   value="@department.Name"
+                                   class="form-control"
+                                   maxlength="100"
+                                   required />
+
+                        </div>
+
+                        <div>
+
+                            <label for="editLocation-@department.Id"
+                                   class="form-label">
+
+                                Location
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input type="text"
+                                   id="editLocation-@department.Id"
+                                   name="location"
+                                   value="@department.Location"
+                                   class="form-control"
+                                   maxlength="200"
+                                   required />
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-light"
+                                data-bs-dismiss="modal">
+
+                            Cancel
+
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            Update Department
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Delete Department Modal -->
+    <div class="modal fade management-modal"
+         id="deleteModal-@department.Id"
+         tabindex="-1"
+         aria-labelledby="deleteModalTitle-@department.Id"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <form method="post"
+                      action="@Url.Action("Delete", "Departments", new { area = "Departments" })">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           value="@department.Id" />
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title"
+                            id="deleteModalTitle-@department.Id">
+
+                            Delete Department
+
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="management-delete-icon">
+
+                            <svg viewBox="0 0 24 24">
+                                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+                            </svg>
+
+                        </div>
+
+                        <h5 class="management-delete-title">
+                            Confirm deletion
+                        </h5>
+
+                        <p class="management-delete-description">
+
+                            Are you sure you want to delete
+                            <strong>@department.Name</strong>?
+
+                        </p>
+
+                        <div class="management-delete-record">
+
+                            <div class="management-record-label">
+                                Department Name
+                            </div>
+
+                            <div class="fw-semibold">
+                                @department.Name
+                            </div>
+
+                            <div class="text-muted small mt-1">
+                                @department.Location
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-warning mt-3 mb-0">
+
+                            Departments with related doctors
+                            cannot be deleted.
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-light"
+                                data-bs-dismiss="modal">
+
+                            Cancel
+
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-danger">
+
+                            Delete Department
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+}

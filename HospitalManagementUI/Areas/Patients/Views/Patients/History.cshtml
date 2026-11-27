@@ -1,0 +1,451 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using System.Globalization
+@model HospitalManagementUI.Areas.Patients.Models.PatientHistoryViewModel
+
+@{
+    ViewData["Title"] = "Patient History";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .history-page .page-heading {
+        color: #17354c;
+        font-weight: 700;
+    }
+
+    .history-page .section-card {
+        background: #fff;
+        border: 1px solid #e6edf2;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    }
+
+    .history-page .section-title {
+        color: #17354c;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .history-page .stat-card {
+        background: #fff;
+        border: 1px solid #e6edf2;
+        border-radius: 14px;
+        padding: 20px;
+        height: 100%;
+        box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    }
+
+    .history-page .stat-label {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .history-page .stat-number {
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    .history-page .patient-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .history-page .patient-value {
+        color: #17354c;
+        font-size: 16px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .history-page .mrn-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: #e0f2fe;
+        color: #0369a1;
+        font-weight: 600;
+    }
+
+    .history-page .table th {
+        background: #f2f7f9;
+        color: #17354c;
+        font-weight: 600;
+        padding: 15px;
+        white-space: nowrap;
+    }
+
+    .history-page .table td {
+        padding: 15px;
+        vertical-align: middle;
+    }
+
+    .history-page .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .history-page .status-booked {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .history-page .status-checkedin {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .history-page .status-completed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .history-page .status-cancelled {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .history-page .status-noshow {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .history-page .btn-teal {
+        background: #078b89;
+        border-color: #078b89;
+        color: #fff;
+    }
+
+        .history-page .btn-teal:hover {
+            background: #067473;
+            border-color: #067473;
+            color: #fff;
+        }
+
+    .history-page .appointment-notes {
+        min-width: 180px;
+        max-width: 300px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+</style>
+
+<div class="container-fluid py-4 history-page">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between
+        align-items-center gap-3 mb-4">
+
+        <div>
+            <h2 class="page-heading mb-1">
+                Patient Appointment History
+            </h2>
+
+            <p class="text-muted mb-0">
+                View patient information and appointment records.
+            </p>
+        </div>
+
+        <a asp-area="Patients"
+           asp-controller="Patients"
+           asp-action="Index"
+           class="btn btn-teal">
+            &larr; Back to Patients
+        </a>
+
+    </div>
+
+    <!-- Patient Information -->
+    <div class="section-card mb-4">
+
+        <h5 class="section-title mb-4">
+            Patient Information
+        </h5>
+
+        <div class="row g-4">
+
+            <div class="col-md-4 col-sm-6">
+                <div class="patient-label">
+                    Patient Name
+                </div>
+
+                <div class="patient-value">
+                    @Model.Patient.Name
+                </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6">
+                <div class="patient-label">
+                    Medical Record Number
+                </div>
+
+                <span class="mrn-badge">
+                    @Model.Patient.MRN
+                </span>
+            </div>
+
+            <div class="col-md-4 col-sm-6">
+                <div class="patient-label">
+                    Gender
+                </div>
+
+                <div class="patient-value">
+                    @Model.Patient.Gender
+                </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6">
+                <div class="patient-label">
+                    Date of Birth
+                </div>
+
+                <div class="patient-value">
+                    @Model.Patient.DateOfBirth.ToString(
+                        "dd/MM/yyyy",
+                        CultureInfo.InvariantCulture)
+                </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6">
+                <div class="patient-label">
+                    Phone Number
+                </div>
+
+                <div class="patient-value">
+                    @(string.IsNullOrWhiteSpace(Model.Patient.Phone)
+                        ? "-"
+                        : Model.Patient.Phone)
+                </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6">
+                <div class="patient-label">
+                    Blood Type
+                </div>
+
+                <div class="patient-value">
+                    @(string.IsNullOrWhiteSpace(Model.Patient.BloodType)
+                        ? "-"
+                        : Model.Patient.BloodType)
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Appointment Statistics -->
+    <div class="row g-3 mb-4">
+
+        <!-- Total -->
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-label">
+                    Total Appointments
+                </div>
+
+                <div class="stat-number"
+                     style="color:#078b89;">
+                    @Model.TotalAppointments
+                </div>
+            </div>
+        </div>
+
+        <!-- Booked -->
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-label">
+                    Booked
+                </div>
+
+                <div class="stat-number"
+                     style="color:#2563eb;">
+                    @Model.BookedAppointments
+                </div>
+            </div>
+        </div>
+
+        <!-- Checked In -->
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-label">
+                    Checked In
+                </div>
+
+                <div class="stat-number"
+                     style="color:#ca8a04;">
+                    @Model.CheckedInAppointments
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed -->
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-label">
+                    Completed
+                </div>
+
+                <div class="stat-number"
+                     style="color:#16a34a;">
+                    @Model.CompletedAppointments
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancelled -->
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-label">
+                    Cancelled
+                </div>
+
+                <div class="stat-number"
+                     style="color:#dc2626;">
+                    @Model.CancelledAppointments
+                </div>
+            </div>
+        </div>
+
+        <!-- No Show -->
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-label">
+                    No Show
+                </div>
+
+                <div class="stat-number"
+                     style="color:#64748b;">
+                    @Model.NoShowAppointments
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Appointment History Table -->
+    <div class="section-card">
+
+        <div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-2 mb-3">
+
+            <h5 class="section-title mb-0">
+                Appointment History
+            </h5>
+
+            <span class="mrn-badge">
+                Total: @Model.TotalAppointments
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Appointments == null ||
+                         Model.Appointments.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7"
+                                class="text-center text-muted py-5">
+
+                                <h6>No appointments found.</h6>
+
+                                <p class="mb-0">
+                                    This patient does not have
+                                    any appointment records yet.
+                                </p>
+
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var appointment in Model.Appointments)
+                        {
+                            var statusClass = appointment.Status switch
+                            {
+                                "Booked" => "status-booked",
+                                "Scheduled" => "status-booked",
+                                "CheckedIn" => "status-checkedin",
+                                "Completed" => "status-completed",
+                                "Cancelled" => "status-cancelled",
+                                "NoShow" => "status-noshow",
+                                _ => "status-noshow"
+                            };
+
+                            var statusText = appointment.Status switch
+                            {
+                                "Scheduled" => "Booked",
+                                "CheckedIn" => "Checked In",
+                                "NoShow" => "No Show",
+                                _ => appointment.Status
+                            };
+
+                            <tr>
+
+                                <td>
+                                    @appointment.Id
+                                </td>
+
+                                <td class="fw-semibold">
+                                    @appointment.DoctorName
+                                </td>
+
+                                <td>
+                                    @appointment.Specialization
+                                </td>
+
+                                <td>
+                                    @appointment.AppointmentDate.ToString(
+                                        "dd/MM/yyyy",
+                                        CultureInfo.InvariantCulture)
+                                </td>
+
+                                <td class="text-nowrap">
+                                    @appointment.AppointmentDate.ToString(
+                                        "hh:mm tt",
+                                        CultureInfo.InvariantCulture)
+                                </td>
+
+                                <td>
+                                    <span class="status-badge @statusClass">
+                                        @statusText
+                                    </span>
+                                </td>
+
+                                <td class="appointment-notes">@(string.IsNullOrWhiteSpace(appointment.Notes) ? "-" : appointment.Notes)</td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

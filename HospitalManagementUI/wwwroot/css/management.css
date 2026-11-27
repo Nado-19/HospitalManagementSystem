@@ -1,0 +1,391 @@
+﻿
+/* =========================================
+   Shared Management Pages
+   Departments, Doctors, Patients, Appointments
+========================================= */
+
+.management-page {
+    width: 100%;
+}
+
+    .management-page svg,
+    .management-modal svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+
+/* =========================================
+   Buttons
+========================================= */
+
+.management-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+    .management-button svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+    }
+
+    .management-button.btn-sm svg {
+        width: 14px;
+        height: 14px;
+    }
+
+
+/* =========================================
+   Statistics Cards
+========================================= */
+
+.management-stat-card {
+    border-left: 4px solid var(--primary);
+}
+
+.management-stat-icon {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    border-radius: 13px;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .management-stat-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+.management-stat-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+}
+
+.management-stat-number {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================
+   Section Headers
+========================================= */
+
+.management-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.management-section-title {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.management-section-subtitle {
+    margin: 5px 0 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.management-record-count {
+    background: #f1f5f9;
+    color: var(--text-secondary);
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+/* =========================================
+   Table Content
+========================================= */
+
+.management-record-id {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.management-entity {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.management-entity-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 9px;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .management-entity-icon svg {
+        width: 19px;
+        height: 19px;
+    }
+
+.management-entity-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.management-entity-subtitle {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.management-location {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-secondary);
+}
+
+    .management-location svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+
+.management-table-footer {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.management-page .table-actions {
+    flex-wrap: nowrap;
+}
+
+
+/* =========================================
+   Status
+========================================= */
+
+.management-page .status-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.management-status-dot {
+    width: 6px;
+    height: 6px;
+    min-width: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+
+/* =========================================
+   Empty State
+========================================= */
+
+.management-empty-icon {
+    width: 28px;
+    height: 28px;
+}
+
+.management-page .empty-state p {
+    font-size: 13px;
+}
+
+
+/* =========================================
+   Modals
+========================================= */
+
+.management-modal .modal-content {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(23, 53, 76, 0.15);
+}
+
+.management-modal .modal-header {
+    background: white;
+    color: var(--text-primary);
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+    flex-shrink: 0;
+}
+
+.management-modal .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text-primary);
+}
+
+.management-modal-subtitle {
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.management-modal .modal-body {
+    padding: 24px;
+}
+
+.management-modal .modal-footer {
+    background: #f8fafc;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+    .management-modal .modal-footer .btn {
+        min-width: 90px;
+    }
+
+.management-modal .form-label {
+    font-weight: 600;
+}
+
+
+/* =========================================
+   Scrollable Modal Forms
+   Fix Add and Edit Modal Scrolling
+========================================= */
+
+.management-modal .modal-dialog-scrollable .modal-content {
+    max-height: 100%;
+    overflow: hidden;
+}
+
+    .management-modal .modal-dialog-scrollable .modal-content > form {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+.management-modal .modal-dialog-scrollable .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+
+/* =========================================
+   Delete Confirmation
+========================================= */
+
+.management-delete-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+
+    .management-delete-icon svg {
+        width: 27px;
+        height: 27px;
+    }
+
+.management-delete-title {
+    text-align: center;
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.management-delete-description {
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.management-delete-record {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px 16px;
+}
+
+.management-record-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+}
+
+
+/* =========================================
+   Responsive Design
+========================================= */
+
+@media (max-width: 768px) {
+
+    .management-stat-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+    }
+
+        .management-stat-icon svg {
+            width: 23px;
+            height: 23px;
+        }
+
+    .management-stat-number {
+        font-size: 26px;
+    }
+
+    .management-section-title {
+        font-size: 15px;
+    }
+
+    .management-section-subtitle {
+        font-size: 11px;
+    }
+
+    .management-modal .modal-header,
+    .management-modal .modal-body {
+        padding: 18px;
+    }
+
+    .management-modal .modal-footer {
+        padding: 14px 18px;
+    }
+
+    .management-entity {
+        min-width: 150px;
+    }
+}
