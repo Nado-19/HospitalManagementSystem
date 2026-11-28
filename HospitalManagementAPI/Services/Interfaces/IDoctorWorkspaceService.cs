@@ -1,0 +1,1 @@
+using System.Security.Claims; using HospitalManagementAPI.DTOs.Doctors; namespace HospitalManagementAPI.Services.Interfaces { public interface IDoctorWorkspaceService { Task<List<DoctorAppointmentDto>?> GetAppointmentsAsync(ClaimsPrincipal user); Task<List<DoctorPrescriptionDto>?> GetPrescriptionsAsync(ClaimsPrincipal user); } }

@@ -210,6 +210,8 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
+builder.Services.AddScoped<IDoctorWorkspaceService, DoctorWorkspaceService>();
+
 var app = builder.Build();
 
 // Seed Identity Roles and Admin
