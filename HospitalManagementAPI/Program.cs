@@ -5,8 +5,20 @@ using HospitalManagementAPI.Services.Interfaces;
 using HospitalManagementAPI.Services.Implementations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Serilog Configuration
+builder.Logging.ClearProviders();
+
+builder.Host.UseSerilog((context, services, configuration) =>
+{
+    configuration
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext();
+});
 
 // Add Controllers
 builder.Services.AddControllers();
@@ -39,11 +51,6 @@ builder.Services.AddScoped<IReportService, ReportService>();
 // Global Exception Handling
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-
-// Logging Configuration
-builder.Logging.ClearProviders();
-builder.Logging.AddConsole();
-builder.Logging.AddDebug();
 
 // Swagger Configuration
 builder.Services.AddEndpointsApiExplorer();
