@@ -1,10 +1,72 @@
+using HospitalManagementUI.Helpers;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add MVC services
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(
+        new AutoValidateAntiforgeryTokenAttribute());
+});
 
-// Read API Base URL from configuration
-var apiBaseUrl = builder.Configuration["HospitalAPI:BaseUrl"];
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddDistributedMemoryCache();
+
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(60);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
+
+builder.Services
+    .AddAuthentication(
+        CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+        options.SlidingExpiration = false;
+
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy =
+            CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var token = context.HttpContext.Session
+                .GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                context.RejectPrincipal();
+
+                await context.HttpContext.SignOutAsync(
+                    CookieAuthenticationDefaults
+                        .AuthenticationScheme);
+            }
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy =
+        new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .RequireRole("Admin")
+            .Build();
+});
+
+var apiBaseUrl =
+    builder.Configuration["HospitalAPI:BaseUrl"];
 
 if (string.IsNullOrWhiteSpace(apiBaseUrl))
 {
@@ -12,8 +74,15 @@ if (string.IsNullOrWhiteSpace(apiBaseUrl))
         "Hospital API BaseUrl is not configured.");
 }
 
-// Connect UI to Web API
+builder.Services.AddTransient<JwtAuthorizationHandler>();
+
 builder.Services.AddHttpClient("HospitalAPI", client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+})
+.AddHttpMessageHandler<JwtAuthorizationHandler>();
+
+builder.Services.AddHttpClient("HospitalAuthAPI", client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 });
@@ -32,16 +101,18 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseSession();
+
+app.UseAuthentication();
+
 app.UseAuthorization();
 
-// Areas Route
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
-// Default Route
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Account}/{action=Login}/{id?}");
 
 app.Run();

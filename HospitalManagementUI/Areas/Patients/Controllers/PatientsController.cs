@@ -1,4 +1,5 @@
-﻿using HospitalManagementUI.Areas.Patients.Models;
+using Microsoft.AspNetCore.Authorization;
+using HospitalManagementUI.Areas.Patients.Models;
 using HospitalManagementUI.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System.Globalization;
@@ -9,6 +10,7 @@ using System.Text.Json;
 namespace HospitalManagementUI.Areas.Patients.Controllers
 {
     [Area("Patients")]
+    [Authorize(Roles = "Admin,Receptionist")]
     public class PatientsController : Controller
     {
         private readonly HttpClient _httpClient;

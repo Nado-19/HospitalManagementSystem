@@ -1,0 +1,140 @@
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "My Workspace";
+
+    var appointments =
+        ViewBag.Appointments as JsonElement[]
+        ?? Array.Empty<JsonElement>();
+
+    var prescriptions =
+        ViewBag.Prescriptions as JsonElement[]
+        ?? Array.Empty<JsonElement>();
+}
+
+@functions {
+    private string ReadValue(JsonElement item, string property)
+    {
+        return item.TryGetProperty(property, out var value)
+            && value.ValueKind != JsonValueKind.Null
+            ? value.ToString()
+            : "-";
+    }
+
+    private string ReadDate(JsonElement item, string property)
+    {
+        var value = ReadValue(item, property);
+
+        return DateTime.TryParse(value, out var date)
+            ? date.ToString("dd MMM yyyy - hh:mm tt")
+            : value;
+    }
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold">My Workspace</h2>
+    <p class="text-muted">
+        View your assigned appointments and prescriptions.
+    </p>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4">
+            <div class="text-muted">My Appointments</div>
+            <h2 class="fw-bold mt-2">@appointments.Length</h2>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4">
+            <div class="text-muted">My Prescriptions</div>
+            <h2 class="fw-bold mt-2">@prescriptions.Length</h2>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">My Appointments</h5>
+
+        @if (appointments.Length == 0)
+        {
+            <p class="text-muted">No appointments found.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Date and Time</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in appointments)
+                        {
+                            <tr>
+                                <td>@ReadValue(item, "id")</td>
+                                <td>@ReadValue(item, "patientName")</td>
+                                <td>@ReadDate(item, "appointmentDate")</td>
+                                <td>@ReadValue(item, "status")</td>
+                                <td>@ReadValue(item, "notes")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">My Prescriptions</h5>
+
+        @if (prescriptions.Length == 0)
+        {
+            <p class="text-muted">No prescriptions found.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Medication</th>
+                            <th>Dosage</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in prescriptions)
+                        {
+                            <tr>
+                                <td>@ReadValue(item, "id")</td>
+                                <td>@ReadValue(item, "patientName")</td>
+                                <td>@ReadValue(item, "medication")</td>
+                                <td>@ReadValue(item, "dosage")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

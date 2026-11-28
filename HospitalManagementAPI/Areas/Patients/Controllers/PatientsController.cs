@@ -1,4 +1,5 @@
-﻿using HospitalManagementAPI.DTOs.Common;
+using Microsoft.AspNetCore.Authorization;
+using HospitalManagementAPI.DTOs.Common;
 using HospitalManagementAPI.DTOs.Patients;
 using HospitalManagementAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -8,6 +9,7 @@ namespace HospitalManagementAPI.Areas.Patients.Controllers
     [Area("Patients")]
     [Route("api/[area]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Receptionist")]
     public class PatientsController : ControllerBase
     {
         private readonly IPatientService _patientService;

@@ -1,4 +1,4 @@
-﻿
+
 @{
     var currentArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
     var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
@@ -52,7 +52,9 @@
         <!-- Navigation -->
         <nav class="sidebar-menu" aria-label="Main navigation">
 
-            <!-- Dashboard -->
+            @* ROLE_LAYOUT_GUARD *@
+@if (User.IsInRole("Admin")) {
+<!-- Dashboard -->
             <a asp-area="Dashboard"
                asp-controller="Dashboard"
                asp-action="Index"
@@ -71,7 +73,9 @@
 
             </a>
 
-            <!-- Departments -->
+            }
+@if (User.IsInRole("Admin") || User.IsInRole("Receptionist")) {
+<!-- Departments -->
             <a asp-area="Departments"
                asp-controller="Departments"
                asp-action="Index"
@@ -142,7 +146,9 @@
 
             </a>
 
-        </nav>
+        }
+@if (User.IsInRole("Doctor")) { <a asp-area="" asp-controller="DoctorWorkspace" asp-action="Index" class="sidebar-link active" title="My Workspace"><svg class="menu-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 10h8M8 14h8M8 18h5"/></svg><span class="menu-text">My Workspace</span></a> }
+</nav>
 
         <!-- Sidebar Footer -->
         <div class="sidebar-footer">
@@ -210,15 +216,16 @@
                     </div>
 
                     <div class="user-details">
-                        <div class="user-name">Workspace</div>
-                        <div class="user-role">Hospital Management</div>
+                        <div class="user-name">@(User.Identity?.Name)</div>
+                        <div class="user-role">@(User.IsInRole("Admin") ? "Administrator" : User.IsInRole("Receptionist") ? "Receptionist" : "Doctor")</div>
                     </div>
 
                 </div>
 
             </div>
 
-        </header>
+        <form method="post" action="@Url.Action("Logout", "Account", new { area = "" })" class="ms-3">@Html.AntiForgeryToken()<button type="submit" class="btn btn-outline-danger btn-sm">Logout</button></form>
+</header>
 
         <!-- Page Content -->
         <main class="page-content">

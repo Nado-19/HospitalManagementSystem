@@ -1,0 +1,72 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>Access Denied - Hospital Management</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #f3f7fb;
+            font-family: "Segoe UI", sans-serif;
+            color: #17354c;
+        }
+
+        .error-card {
+            background: white;
+            padding: 40px;
+            margin: 20px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            max-width: 440px;
+        }
+
+        .error-code {
+            font-size: 64px;
+            font-weight: 700;
+            color: #dc2626;
+        }
+
+        p {
+            color: #64748b;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #078b89;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="error-card">
+        <div class="error-code">403</div>
+
+        <h1>Access Denied</h1>
+
+        <p>
+            You do not have permission to access this page.
+        </p>
+
+        <a class="back-button"
+           href="@Url.Action("Login", "Account", new { area = "" })">
+            Return to Workspace
+        </a>
+    </div>
+</body>
+</html>

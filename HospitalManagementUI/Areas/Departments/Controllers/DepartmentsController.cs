@@ -1,4 +1,5 @@
-﻿using HospitalManagementUI.Areas.Departments.Models;
+using Microsoft.AspNetCore.Authorization;
+using HospitalManagementUI.Areas.Departments.Models;
 using HospitalManagementUI.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Json;
@@ -7,6 +8,7 @@ using System.Text.Json;
 namespace HospitalManagementUI.Areas.Departments.Controllers
 {
     [Area("Departments")]
+    [Authorize(Roles = "Admin,Receptionist")]
     public class DepartmentsController : Controller
     {
         private readonly HttpClient _client;
@@ -67,6 +69,7 @@ namespace HospitalManagementUI.Areas.Departments.Controllers
             return View(new List<Department>());
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -118,6 +121,7 @@ namespace HospitalManagementUI.Areas.Departments.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -178,6 +182,7 @@ namespace HospitalManagementUI.Areas.Departments.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)

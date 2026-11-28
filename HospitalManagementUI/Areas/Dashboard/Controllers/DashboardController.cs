@@ -1,4 +1,5 @@
-﻿using HospitalManagementUI.Areas.Dashboard.Models;
+using Microsoft.AspNetCore.Authorization;
+using HospitalManagementUI.Areas.Dashboard.Models;
 using HospitalManagementUI.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Json;
@@ -7,6 +8,7 @@ using System.Text.Json;
 namespace HospitalManagementUI.Areas.Dashboard.Controllers
 {
     [Area("Dashboard")]
+    [Authorize(Roles = "Admin")]
     public class DashboardController : Controller
     {
         private readonly HttpClient _httpClient;

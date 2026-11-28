@@ -1,4 +1,4 @@
-﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @model List<HospitalManagementUI.Areas.Doctors.Models.Doctor>
 @using HospitalManagementUI.Areas.Departments.Models
 
@@ -33,7 +33,8 @@
             </p>
         </div>
 
-        <button type="button"
+        @if (User.IsInRole("Admin")) {
+<button type="button"
                 class="btn btn-primary management-button"
                 data-bs-toggle="modal"
                 data-bs-target="#addDoctorModal">
@@ -45,6 +46,7 @@
             Add Doctor
 
         </button>
+}
 
     </div>
 
@@ -166,7 +168,8 @@
                     Add a doctor or reload the page if data is unavailable.
                 </p>
 
-                <button type="button"
+                @if (User.IsInRole("Admin")) {
+<button type="button"
                         class="btn btn-primary management-button"
                         data-bs-toggle="modal"
                         data-bs-target="#addDoctorModal">
@@ -178,6 +181,7 @@
                     Add Doctor
 
                 </button>
+}
 
             </div>
         }
@@ -195,7 +199,7 @@
                             <th scope="col">Department</th>
                             <th scope="col">Phone</th>
                             <th scope="col">Email</th>
-                            <th scope="col">Actions</th>
+                            @if (User.IsInRole("Admin")) { <th scope="col">Actions</th> }
                         </tr>
                     </thead>
 
@@ -264,7 +268,8 @@
 
                                 </td>
 
-                                <td>
+                                @if (User.IsInRole("Admin")) {
+<td>
 
                                     <div class="table-actions">
 
@@ -305,6 +310,7 @@
                                     </div>
 
                                 </td>
+}
 
                             </tr>
                         }
@@ -325,6 +331,8 @@
 </div>
 
 
+@* ROLE_UI_GUARD *@
+@if (User.IsInRole("Admin")) {
 <!-- Add Doctor Modal -->
 <div class="modal fade management-modal"
      id="addDoctorModal"
@@ -811,6 +819,8 @@
 </div>
 
 
+
+}
 @section Scripts {
 
     <script>

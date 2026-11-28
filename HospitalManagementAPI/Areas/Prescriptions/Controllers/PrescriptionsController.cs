@@ -1,4 +1,5 @@
-﻿using HospitalManagementAPI.DTOs.Prescriptions;
+using Microsoft.AspNetCore.Authorization;
+using HospitalManagementAPI.DTOs.Prescriptions;
 using HospitalManagementAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,7 @@ namespace HospitalManagementAPI.Areas.Prescriptions.Controllers
     [Area("Prescriptions")]
     [Route("api/[area]")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class PrescriptionsController : ControllerBase
     {
         private readonly IPrescriptionService _service;

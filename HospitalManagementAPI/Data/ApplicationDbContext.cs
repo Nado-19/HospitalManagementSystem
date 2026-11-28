@@ -1,13 +1,16 @@
-﻿using HospitalManagementAPI.Areas.Departments.Models;
+﻿using HospitalManagementAPI.Areas.Auth.Models;
+using HospitalManagementAPI.Areas.Departments.Models;
 using HospitalManagementAPI.Areas.Doctors.Models;
 using HospitalManagementAPI.Areas.Patients.Models;
 using HospitalManagementAPI.Areas.Appointments.Models;
 using HospitalManagementAPI.Areas.Prescriptions.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace HospitalManagementAPI.Data
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext
+        : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options)
@@ -54,6 +57,13 @@ namespace HospitalManagementAPI.Data
                 .HasOne(p => p.Appointment)
                 .WithMany()
                 .HasForeignKey(p => p.AppointmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User - Doctor Relationship
+            modelBuilder.Entity<ApplicationUser>()
+                .HasOne<Doctor>()
+                .WithMany()
+                .HasForeignKey(u => u.DoctorId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

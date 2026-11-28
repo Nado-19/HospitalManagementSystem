@@ -1,4 +1,5 @@
-﻿using HospitalManagementAPI.DTOs.Appointments;
+using Microsoft.AspNetCore.Authorization;
+using HospitalManagementAPI.DTOs.Appointments;
 using HospitalManagementAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,7 @@ namespace HospitalManagementAPI.Areas.Appointments.Controllers
     [Area("Appointments")]
     [Route("api/[area]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Receptionist")]
     public class AppointmentsController : ControllerBase
     {
         private readonly IAppointmentService _appointmentService;

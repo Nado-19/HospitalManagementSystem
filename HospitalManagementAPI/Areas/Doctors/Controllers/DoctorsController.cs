@@ -1,4 +1,5 @@
-﻿using HospitalManagementAPI.DTOs.Doctors;
+using Microsoft.AspNetCore.Authorization;
+using HospitalManagementAPI.DTOs.Doctors;
 using HospitalManagementAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,7 @@ namespace HospitalManagementAPI.Areas.Doctors.Controllers
     [Area("Doctors")]
     [Route("api/[area]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Receptionist")]
     public class DoctorsController : ControllerBase
     {
         private readonly IDoctorService _doctorService;
@@ -53,6 +55,7 @@ namespace HospitalManagementAPI.Areas.Doctors.Controllers
         }
 
         // POST: api/Doctors
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateDoctor(
             [FromBody] CreateDoctorDto dto)
@@ -77,6 +80,7 @@ namespace HospitalManagementAPI.Areas.Doctors.Controllers
         }
 
         // PUT: api/Doctors/5
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateDoctor(
             int id,
@@ -107,6 +111,7 @@ namespace HospitalManagementAPI.Areas.Doctors.Controllers
         }
 
         // DELETE: api/Doctors/5
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteDoctor(int id)
         {

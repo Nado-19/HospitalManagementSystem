@@ -1,4 +1,4 @@
-﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @using System.Globalization
 @model List<HospitalManagementUI.Areas.Departments.Models.Department>
 
@@ -29,7 +29,8 @@
             </p>
         </div>
 
-        <button type="button"
+        @if (User.IsInRole("Admin")) {
+<button type="button"
                 class="btn btn-primary management-button"
                 data-bs-toggle="modal"
                 data-bs-target="#addModal">
@@ -41,6 +42,7 @@
             Add Department
 
         </button>
+}
 
     </div>
 
@@ -190,7 +192,8 @@
                 }
                 else
                 {
-                    <button type="button"
+                    @if (User.IsInRole("Admin")) {
+<button type="button"
                             class="btn btn-primary management-button"
                             data-bs-toggle="modal"
                             data-bs-target="#addModal">
@@ -202,6 +205,7 @@
                         Add Department
 
                     </button>
+}
                 }
 
             </div>
@@ -219,7 +223,7 @@
                             <th scope="col">Location</th>
                             <th scope="col">Created Date</th>
                             <th scope="col">Status</th>
-                            <th scope="col">Actions</th>
+                            @if (User.IsInRole("Admin")) { <th scope="col">Actions</th> }
                         </tr>
                     </thead>
 
@@ -295,7 +299,8 @@
 
                                 </td>
 
-                                <td>
+                                @if (User.IsInRole("Admin")) {
+<td>
 
                                     <div class="table-actions">
 
@@ -328,6 +333,7 @@
                                     </div>
 
                                 </td>
+}
 
                             </tr>
                         }
@@ -350,6 +356,8 @@
 </div>
 
 
+@* ROLE_UI_GUARD *@
+@if (User.IsInRole("Admin")) {
 <!-- Add Department Modal -->
 <div class="modal fade management-modal"
      id="addModal"
@@ -688,4 +696,6 @@
         </div>
 
     </div>
+}
+
 }

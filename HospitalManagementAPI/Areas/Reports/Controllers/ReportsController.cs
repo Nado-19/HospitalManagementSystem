@@ -1,4 +1,5 @@
-﻿using HospitalManagementAPI.DTOs.Reports;
+using Microsoft.AspNetCore.Authorization;
+using HospitalManagementAPI.DTOs.Reports;
 using HospitalManagementAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,7 @@ namespace HospitalManagementAPI.Areas.Reports.Controllers
     [Area("Reports")]
     [Route("api/[area]")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class ReportsController : ControllerBase
     {
         private readonly IReportService _reportService;
