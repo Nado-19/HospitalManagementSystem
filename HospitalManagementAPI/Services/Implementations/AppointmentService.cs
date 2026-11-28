@@ -1,4 +1,4 @@
-﻿using HospitalManagementAPI.Areas.Appointments.Models;
+using HospitalManagementAPI.Areas.Appointments.Models;
 using HospitalManagementAPI.Data;
 using HospitalManagementAPI.DTOs.Appointments;
 using HospitalManagementAPI.DTOs.Common;
@@ -391,14 +391,16 @@ namespace HospitalManagementAPI.Services.Implementations
         public async Task<bool> DeleteAsync(int id)
         {
             var appointment = await _context.Appointments
-                .FirstOrDefaultAsync(a => a.Id == id);
+                .FirstOrDefaultAsync(a => a.Id == id && !a.IsDeleted);
 
             if (appointment == null)
             {
                 return false;
             }
 
-            _context.Appointments.Remove(appointment);
+            if (await _context.Prescriptions.AnyAsync(p => p.AppointmentId == id && !p.IsDeleted)) { throw new InvalidOperationException("Cannot delete an appointment with related prescriptions."); }
+            appointment.IsDeleted = true;
+            appointment.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 

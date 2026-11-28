@@ -1,4 +1,4 @@
-﻿using HospitalManagementAPI.Areas.Departments.Models;
+using HospitalManagementAPI.Areas.Departments.Models;
 using HospitalManagementAPI.Data;
 using HospitalManagementAPI.DTOs.Common;
 using HospitalManagementAPI.DTOs.Departments;
@@ -170,7 +170,7 @@ namespace HospitalManagementAPI.Services.Implementations
         public async Task<bool> DeleteAsync(int id)
         {
             var department = await _context.Departments
-                .FirstOrDefaultAsync(d => d.Id == id);
+                .FirstOrDefaultAsync(d => d.Id == id && !d.IsDeleted);
 
             if (department == null)
             {
@@ -179,7 +179,7 @@ namespace HospitalManagementAPI.Services.Implementations
 
             // Prevent deleting departments with related doctors
             var hasDoctors = await _context.Doctors
-                .AnyAsync(d => d.DepartmentId == id);
+                .AnyAsync(d => d.DepartmentId == id && !d.IsDeleted);
 
             if (hasDoctors)
             {
@@ -187,8 +187,8 @@ namespace HospitalManagementAPI.Services.Implementations
                     "Cannot delete a department with related doctors.");
             }
 
-            // Permanently delete the department
-            _context.Departments.Remove(department);
+            department.IsDeleted = true;
+            department.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 
