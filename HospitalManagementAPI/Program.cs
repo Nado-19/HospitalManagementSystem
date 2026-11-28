@@ -8,65 +8,44 @@ using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers
+// Add Controllers
 builder.Services.AddControllers();
 
-// Database Connection and Seed Data
+// Database Configuration and Seed Data
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString(
-            "DefaultConnection"));
-
-    // Synchronous Seed Data
-    options.UseSeeding((context, _) =>
-    {
-        DbSeeder.Seed(
-            (ApplicationDbContext)context);
-    });
-
-    // Asynchronous Seed Data
-    options.UseAsyncSeeding(async (
-        context,
-        _,
-        cancellationToken) =>
-    {
-        await DbSeeder.SeedAsync(
-            (ApplicationDbContext)context,
-            cancellationToken);
-    });
+        builder.Configuration.GetConnectionString("DefaultConnection"))
+        .UseSeeding((context, _) =>
+        {
+            DbSeeder.Seed((ApplicationDbContext)context);
+        })
+        .UseAsyncSeeding(async (context, _, cancellationToken) =>
+        {
+            await DbSeeder.SeedAsync(
+                (ApplicationDbContext)context,
+                cancellationToken);
+        });
 });
 
 // Register Services
-builder.Services.AddScoped<
-    IDepartmentService, DepartmentService>();
-
-builder.Services.AddScoped<
-    IDoctorService, DoctorService>();
-
-builder.Services.AddScoped<
-    IPatientService, PatientService>();
-
-builder.Services.AddScoped<
-    IAppointmentService, AppointmentService>();
-
-builder.Services.AddScoped<
-    IDashboardService, DashboardService>();
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 // Global Exception Handling
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-builder.Services.AddExceptionHandler<
-    GlobalExceptionHandler>();
-
-// Logging
+// Logging Configuration
 builder.Logging.ClearProviders();
-
 builder.Logging.AddConsole();
-
 builder.Logging.AddDebug();
 
-// Swagger
+// Swagger Configuration
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
@@ -75,24 +54,23 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Hospital Management API",
         Version = "v1",
-        Description =
-            "API for managing departments, doctors, patients and appointments."
+        Description = "REST API for Hospital Management System"
     });
 });
 
 var app = builder.Build();
 
-// Request Logging
+// Request Logging Middleware
 app.UseMiddleware<RequestLoggingMiddleware>();
 
-// Global Exception Handling
+// Global Exception Handling Middleware
 app.UseExceptionHandler();
-
 app.UseStatusCodePages();
 
+// HTTPS Redirection
 app.UseHttpsRedirection();
 
-// Swagger
+// Swagger Middleware
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -102,14 +80,14 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint(
             "/swagger/v1/swagger.json",
             "Hospital Management API v1");
-
-        options.DocumentTitle =
-            "Hospital Management API";
     });
 }
 
+// Authorization
 app.UseAuthorization();
 
+// Map Controllers
 app.MapControllers();
 
+// Run Application
 app.Run();
