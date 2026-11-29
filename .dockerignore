@@ -1,0 +1,14 @@
+**/bin
+**/obj
+**/.vs
+**/Logs
+.git
+.vs
+**/TestResults
+.env
+.env.*
+**/*.pfx
+**/*.pem
+**/*.key
+**/secrets.json
+**/*.user

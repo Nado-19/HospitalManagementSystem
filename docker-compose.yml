@@ -1,0 +1,87 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${SQL_PASSWORD:?Required}"
+      MSSQL_MEMORY_LIMIT_MB: "1536"
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" -b || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
+    networks:
+      - hospital-network
+  api:
+    build:
+      context: .
+      dockerfile: HospitalManagementAPI/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      TZ: Asia/Riyadh
+      Database__ApplyMigrations: "true"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=HospitalManagementDB;User Id=sa;Password=${SQL_PASSWORD:?Required};TrustServerCertificate=True;Encrypt=True"
+      Jwt__Key: "${JWT_KEY:?Required}"
+      Jwt__Issuer: HospitalManagementAPI
+      Jwt__Audience: HospitalManagementUI
+      SeedAdmin__Email: admin@hospital.example
+      SeedAdmin__Password: "${ADMIN_PASSWORD:?Required}"
+      SeedReceptionist__Email: receptionist@hospital.example
+      SeedReceptionist__Password: "${RECEPTIONIST_PASSWORD:?Required}"
+      SeedDoctor__Email: doctor@hospital.example
+      SeedDoctor__Password: "${DOCTOR_PASSWORD:?Required}"
+      SeedDoctor__DoctorId: "1"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - api-logs:/app/Logs
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+    networks:
+      - hospital-network
+  ui:
+    build:
+      context: .
+      dockerfile: HospitalManagementUI/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: https://+:8443
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/hospital.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: "${CERT_PASSWORD:?Required}"
+      HospitalAPI__BaseUrl: http://api:8080/
+      TZ: Asia/Riyadh
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - ./.docker-certs:/https:ro
+      - ui-keys:/root/.aspnet/DataProtection-Keys
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fk", "https://localhost:8443/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - hospital-network
+volumes:
+  sql-data:
+  api-logs:
+  ui-keys:
+networks:
+  hospital-network:
+    driver: bridge

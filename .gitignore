@@ -365,3 +365,9 @@ FodyWeavers.xsd
 # Serilog generated log files
 **/Logs/
 *.log
+# Docker local secrets
+.env
+.env.*
+!.env.example
+.docker-certs/
+*.pfx

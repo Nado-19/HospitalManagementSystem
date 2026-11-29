@@ -214,6 +214,8 @@ builder.Services.AddScoped<IDoctorWorkspaceService, DoctorWorkspaceService>();
 
 var app = builder.Build();
 
+if (app.Configuration.GetValue<bool>("Database:ApplyMigrations")) { using var migrationScope = app.Services.CreateScope(); var database = migrationScope.ServiceProvider.GetRequiredService<ApplicationDbContext>(); await database.Database.MigrateAsync(); }
+
 // Seed Identity Roles and Admin
 using (var scope = app.Services.CreateScope())
 {
@@ -258,6 +260,7 @@ app.UseAuthorization();
 
 // Map Controllers
 app.MapControllers();
+app.MapGet("/health", async (ApplicationDbContext db) => await db.Database.CanConnectAsync() ? Results.Ok(new { status = "Healthy" }) : Results.StatusCode(503)).AllowAnonymous();
 
 // Run Application
 app.Run();
