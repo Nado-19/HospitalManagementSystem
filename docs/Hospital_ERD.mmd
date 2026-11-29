@@ -1,0 +1,74 @@
+﻿erDiagram
+    Departments ||--o{ Doctors : contains
+    Doctors ||--o{ Appointments : attends
+    Patients ||--o{ Appointments : books
+    Appointments ||--o{ Prescriptions : includes
+    Doctors o|--o{ AspNetUsers : linked_to
+    AspNetUsers ||--o{ AspNetUserRoles : has
+    AspNetRoles ||--o{ AspNetUserRoles : assigns
+    Departments {
+        int Id PK
+        string Name
+        string Location
+        datetime CreatedAt
+        datetime UpdatedAt
+        bool IsDeleted
+    }
+    Doctors {
+        int Id PK
+        string Name
+        string Specialization
+        string Phone
+        string Email
+        int DepartmentId FK
+        datetime CreatedAt
+        datetime UpdatedAt
+        bool IsDeleted
+    }
+    Patients {
+        int Id PK
+        string MRN UK
+        string Name
+        string Gender
+        datetime DateOfBirth
+        string Phone
+        string Address
+        string BloodType
+        datetime CreatedAt
+        datetime UpdatedAt
+        bool IsDeleted
+    }
+    Appointments {
+        int Id PK
+        int DoctorId FK
+        int PatientId FK
+        datetime AppointmentDate
+        string Status
+        string Notes
+        datetime CreatedAt
+        datetime UpdatedAt
+        bool IsDeleted
+    }
+    Prescriptions {
+        int Id PK
+        int AppointmentId FK
+        string Medication
+        string Dosage
+        datetime CreatedAt
+        datetime UpdatedAt
+        bool IsDeleted
+    }
+    AspNetUsers {
+        string Id PK
+        string FullName
+        string Email
+        int DoctorId FK
+    }
+    AspNetRoles {
+        string Id PK
+        string Name
+    }
+    AspNetUserRoles {
+        string UserId PK,FK
+        string RoleId PK,FK
+    }
