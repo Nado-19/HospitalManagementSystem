@@ -804,23 +804,23 @@
                                       "request":  {
                                                       "method":  "GET",
                                                       "url":  {
-                                                                  "query":  [
-                                                                                {
-                                                                                    "key":  "date",
-                                                                                    "value":  "{{date}}",
-                                                                                    "disabled":  true
-                                                                                }
-                                                                            ],
                                                                   "host":  [
                                                                                "{{baseUrl}}"
                                                                            ],
-                                                                  "raw":  "{{baseUrl}}/api/Doctors/{{id}}/slots",
+                                                                  "raw":  "{{baseUrl}}/api/Doctors/{{id}}/slots?date={{date}}",
                                                                   "path":  [
                                                                                "api",
                                                                                "Doctors",
                                                                                "{{id}}",
                                                                                "slots"
-                                                                           ]
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "date",
+                                                                                    "value":  "{{date}}",
+                                                                                    "disabled":  false
+                                                                                }
+                                                                            ]
                                                               },
                                                       "header":  [
 
@@ -1310,6 +1310,40 @@
                                       "response":  [
 
                                                    ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/Prescriptions/2147483647",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "auth":  {
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "type":  "string",
+                                                                                      "value":  "{{adminToken}}"
+                                                                                  }
+                                                                              ],
+                                                                   "type":  "bearer"
+                                                               }
+                                                  },
+                                      "name":  "GET Prescription - Not Found",
+                                      "response":  [
+
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Missing prescription returns 404\", function () { pm.response.to.have.status(404); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
                                   }
                               ]
                  },
