@@ -273,3 +273,35 @@ Do not run the entire collection against important data. Never export or commit 
 - Docker health checks and administrator dashboard verified.
 - Postman collection import verified; Postman login and full execution remain unverified.
 - External deployment has not been completed.
+
+## Final Verification Results
+
+| Verification | Result |
+|---|---|
+| xUnit tests | 23 passed, 0 failed |
+| Newman selected requests | 20 assertions passed, 0 failed |
+| Clean GitHub clone and database migration | Passed on the development machine |
+| Docker Compose | All three containers healthy |
+| IIS deployment | API and MVC UI healthy over HTTPS |
+| IIS authentication | All three roles passed |
+| IIS authorization | 12 of 12 checks passed |
+| IIS MVC dashboard login | Passed |
+
+## Local IIS Deployment
+
+- Windows IIS 10 with .NET 10 Hosting Bundle and ASP.NET Core Module V2.
+- Separate Release publications for API and MVC UI.
+- Dedicated application pools: HospitalAPI and HospitalUI.
+- Independent SQL Server database: HospitalManagementIIS.
+- Windows authentication with database reader and writer permissions for the API pool.
+- Database migrations applied before application startup.
+- HTTPS bindings on IPv4 and IPv6 loopback addresses.
+- API: https://localhost:9443
+- MVC UI: https://localhost:9444
+- Health endpoints: /health on both applications.
+- Local trusted self-signed certificate for demonstration.
+- Production configuration stored outside the repository with restricted Windows file permissions.
+- Seed account password reset disabled after initial setup.
+
+This IIS deployment is local, not publicly hosted. Newman verification covers selected requests rather than a complete CRUD collection run.
+
