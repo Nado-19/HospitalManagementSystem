@@ -271,8 +271,8 @@ Do not run the entire collection against important data. Never export or commit 
 ## Verification Status
 - API authentication and role authorization verified.
 - Docker health checks and administrator dashboard verified.
-- Postman collection import verified; Postman login and full execution remain unverified.
-- External deployment has not been completed.
+- Postman collection import verified; Newman selected requests passed 20 assertions. Full CRUD collection execution was not performed.
+- Local IIS deployment verified; public internet hosting was not performed.
 
 ## Final Verification Results
 
@@ -304,4 +304,3 @@ Do not run the entire collection against important data. Never export or commit 
 - Seed account password reset disabled after initial setup.
 
 This IIS deployment is local, not publicly hosted. Newman verification covers selected requests rather than a complete CRUD collection run.
-
